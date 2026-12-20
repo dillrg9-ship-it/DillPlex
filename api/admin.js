@@ -1,7 +1,8 @@
-// /api/admin — owner only. Send the password from the ADMIN_PASSWORD env var in the "x-admin-password" header.
+// /api/admin — owner only. Send the admin password in the "x-admin-password" header.
+// First visit (no password yet): POST { action: 'setup', password } creates it.
 // GET  → everything (status, codes, poll with results, bug reports, creator applications)
 // POST → { action: 'status' | 'codes' | 'poll' | 'closePoll' | 'bug' | 'app', ... }
-import { redis, K, STATES, send, body, wrap, clean, oneOf, newId, ipHash, isAdmin, readHash, publicData } from './_lib.js';
+import { redis, K, STATES, send, body, wrap, clean, oneOf, newId, ipHash, hashPassword, checkPassword, readHash, publicData } from './_lib.js';
 
 const BUG_STATUS = ['nuevo', 'revisando', 'arreglado'];
 const APP_STATUS = ['pendiente', 'aceptado', 'rechazado'];
@@ -12,13 +13,26 @@ async function everything() {
 }
 
 export default wrap(async (req, res) => {
-  if (!process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD.length < 8) {
-    return send(res, 503, { error: 'no_password' });
-  }
   const db = redis();
   const failKey = `dp:rl:adminfail:${ipHash(req)}`;
   if (Number((await db.get(failKey)) || 0) >= 20) return send(res, 429, { error: 'rate' });
-  if (!isAdmin(req)) {
+
+  const envPw = process.env.ADMIN_PASSWORD || '';
+  const stored = envPw.length >= 8 ? null : await db.get(K.adminHash);
+  if (envPw.length < 8 && !stored) {
+    // No password yet: the first visit to /admin creates it.
+    const b = req.method === 'POST' ? body(req) : {};
+    if (b.action !== 'setup') return send(res, 403, { error: 'setup' });
+    const pw = String(b.password || '');
+    if (pw.length < 8 || pw.length > 200) {
+      return send(res, 400, { error: 'invalid', message: 'La contraseña debe tener 8 caracteres o más.' });
+    }
+    const ok = await db.set(K.adminHash, hashPassword(pw), { nx: true });
+    if (!ok) return send(res, 409, { error: 'taken' });
+    return send(res, 200, await everything());
+  }
+
+  if (!checkPassword(req.headers['x-admin-password'], envPw, stored)) {
     const n = await db.incr(failKey);
     if (n === 1) await db.expire(failKey, 900);
     return send(res, 401, { error: 'unauthorized' });

@@ -20,6 +20,7 @@ export const K = {
   poll: 'dp:poll',
   bugs: 'dp:bugs',
   apps: 'dp:apps',
+  adminHash: 'dp:adminhash',
 };
 
 export const STATES = ['online', 'mantenimiento', 'actualizando', 'caido'];
@@ -65,12 +66,27 @@ export async function limited(kind, req, max, secs) {
   return n > max;
 }
 
-export function isAdmin(req) {
-  const want = process.env.ADMIN_PASSWORD || '';
-  const got = String(req.headers['x-admin-password'] || '');
-  const a = crypto.createHash('sha256').update(got).digest();
-  const b = crypto.createHash('sha256').update(want).digest();
-  return want.length >= 8 && crypto.timingSafeEqual(a, b);
+// Admin password: either the ADMIN_PASSWORD env var (if set, it always wins),
+// or a password the owner creates on the first visit to /admin (stored only as a scrypt hash).
+export function hashPassword(pw) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  return salt + ':' + crypto.scryptSync(pw, salt, 32).toString('hex');
+}
+
+export function checkPassword(got, envPw, stored) {
+  got = String(got || '');
+  if (envPw && envPw.length >= 8) {
+    const a = crypto.createHash('sha256').update(got).digest();
+    const b = crypto.createHash('sha256').update(envPw).digest();
+    return crypto.timingSafeEqual(a, b);
+  }
+  if (typeof stored === 'string' && stored.includes(':')) {
+    const [salt, hex] = stored.split(':');
+    const want = Buffer.from(hex, 'hex');
+    const have = crypto.scryptSync(got, salt, 32);
+    return want.length === have.length && crypto.timingSafeEqual(want, have);
+  }
+  return false;
 }
 
 const parse = v => (typeof v === 'string' ? (() => { try { return JSON.parse(v); } catch { return null; } })() : v);

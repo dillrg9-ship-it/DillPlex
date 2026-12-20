@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Dillplex admin</title>
-<meta name="claude:search" content="Panel de administración en español para el sitio del juego Dillplex. El dueño cambia el estado del juego, edita los códigos, crea votaciones con su pregunta y respuestas, y revisa reportes de bugs y aplicaciones de creadores. Estilo pixel art con fondo azul, marcos turquesa y botones de 8 bits. Admin dashboard, back office.">
+<meta name="claude:search" content="Panel de administración en español para el sitio del juego Dillplex. El dueño crea su contraseña la primera vez, cambia el estado del juego, edita los códigos, crea votaciones con su pregunta y respuestas, y revisa reportes de bugs y aplicaciones de creadores. Estilo pixel art con fondo azul, marcos turquesa y botones de 8 bits. Admin dashboard, back office.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -39,11 +39,9 @@ input:focus,select:focus,textarea:focus{outline:none;box-shadow:inset 0 0 0 3px 
 .grid{display:grid;gap:18px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:18px}
 .msg{font-weight:600;margin:0;min-height:1.5em}.err{color:#ff8a80}
-.demo{background:var(--yel);color:var(--k);font-weight:600;text-align:center;padding:8px 16px;font-size:16px}
 </style>
 </head>
 <body>
-<div class="demo" id="demoBar" hidden>Modo demo: los cambios no se guardan. Cuando el sitio esté en Vercel, aquí manejarás todo de verdad.</div>
 <header class="top">
   <a class="logo" href="./"><svg viewBox="0 0 16 16" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="1" width="8" height="1" fill="#0b0e17"/><rect x="3" y="2" width="1" height="1" fill="#0b0e17"/><rect x="4" y="2" width="2" height="1" fill="#39b3c2"/><rect x="6" y="2" width="4" height="1" fill="#8ef0f4"/><rect x="10" y="2" width="2" height="1" fill="#39b3c2"/><rect x="12" y="2" width="1" height="1" fill="#0b0e17"/><rect x="2" y="3" width="1" height="1" fill="#0b0e17"/><rect x="3" y="3" width="2" height="1" fill="#39b3c2"/><rect x="5" y="3" width="2" height="1" fill="#8ef0f4"/><rect x="7" y="3" width="2" height="1" fill="#ffffff"/><rect x="9" y="3" width="2" height="1" fill="#8ef0f4"/><rect x="11" y="3" width="2" height="1" fill="#39b3c2"/><rect x="13" y="3" width="1" height="1" fill="#0b0e17"/><rect x="1" y="4" width="1" height="1" fill="#0b0e17"/><rect x="2" y="4" width="12" height="1" fill="#39b3c2"/><rect x="14" y="4" width="1" height="1" fill="#0b0e17"/><rect x="0" y="5" width="16" height="1" fill="#0b0e17"/><rect x="1" y="6" width="1" height="1" fill="#0b0e17"/><rect x="2" y="6" width="1" height="1" fill="#1c6b78"/><rect x="3" y="6" width="10" height="1" fill="#39b3c2"/><rect x="13" y="6" width="1" height="1" fill="#1c6b78"/><rect x="14" y="6" width="1" height="1" fill="#0b0e17"/><rect x="2" y="7" width="1" height="1" fill="#0b0e17"/><rect x="3" y="7" width="1" height="1" fill="#1c6b78"/><rect x="4" y="7" width="8" height="1" fill="#39b3c2"/><rect x="12" y="7" width="1" height="1" fill="#1c6b78"/><rect x="13" y="7" width="1" height="1" fill="#0b0e17"/><rect x="3" y="8" width="1" height="1" fill="#0b0e17"/><rect x="4" y="8" width="1" height="1" fill="#1c6b78"/><rect x="5" y="8" width="6" height="1" fill="#39b3c2"/><rect x="11" y="8" width="1" height="1" fill="#1c6b78"/><rect x="12" y="8" width="1" height="1" fill="#0b0e17"/><rect x="4" y="9" width="1" height="1" fill="#0b0e17"/><rect x="5" y="9" width="1" height="1" fill="#1c6b78"/><rect x="6" y="9" width="4" height="1" fill="#39b3c2"/><rect x="10" y="9" width="1" height="1" fill="#1c6b78"/><rect x="11" y="9" width="1" height="1" fill="#0b0e17"/><rect x="5" y="10" width="1" height="1" fill="#0b0e17"/><rect x="6" y="10" width="1" height="1" fill="#1c6b78"/><rect x="7" y="10" width="2" height="1" fill="#39b3c2"/><rect x="9" y="10" width="1" height="1" fill="#1c6b78"/><rect x="10" y="10" width="1" height="1" fill="#0b0e17"/><rect x="6" y="11" width="1" height="1" fill="#0b0e17"/><rect x="7" y="11" width="2" height="1" fill="#1c6b78"/><rect x="9" y="11" width="1" height="1" fill="#0b0e17"/><rect x="7" y="12" width="2" height="1" fill="#0b0e17"/></svg>DILLPLEX<small>Admin</small></a>
   <button class="btn ghost" id="logout" type="button" hidden>Salir</button>
@@ -54,15 +52,30 @@ input:focus,select:focus,textarea:focus{outline:none;box-shadow:inset 0 0 0 3px 
 .login p{color:var(--mute)}
 </style>
 <main class="main">
-  <section id="login" class="login card">
+  <section id="wait" class="login card"><h2>Panel de admin</h2><p>Conectando…</p></section>
+  <section id="login" class="login card" hidden>
     <h2>Panel de admin</h2>
-    <p>Entra con la contraseña que pusiste en Vercel como ADMIN_PASSWORD.</p>
+    <p>Entra con tu contraseña de admin.</p>
     <form id="loginForm" class="grid">
       <label for="pw">Contraseña<input id="pw" type="password" autocomplete="current-password" required></label>
       <button class="btn pink" type="submit" id="loginBtn">Entrar</button>
       <p class="msg err" id="loginMsg" role="alert"></p>
-      <button class="btn ghost" type="button" id="demoBtn" hidden>Ver demo con datos de ejemplo</button>
     </form>
+  </section>
+  <section id="setup" class="login card" hidden>
+    <h2>Crea tu contraseña</h2>
+    <p>Es la primera vez que entras. Elige tu contraseña de admin, de 8 caracteres o más. Solo tú debes saberla.</p>
+    <form id="setupForm" class="grid">
+      <label for="np1">Nueva contraseña<input id="np1" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label for="np2">Repite la contraseña<input id="np2" type="password" autocomplete="new-password" minlength="8" required></label>
+      <button class="btn pink" type="submit" id="setupBtn">Crear y entrar</button>
+      <p class="msg err" id="setupMsg" role="alert"></p>
+    </form>
+  </section>
+  <section id="info" class="login card" hidden>
+    <h2 id="infoT">Algo falta</h2>
+    <p id="infoP"></p>
+    <button class="btn ghost" type="button" id="retry">Probar otra vez</button>
   </section>
 
 <style>
@@ -114,29 +127,12 @@ const STATES=[['online','En línea'],['mantenimiento','En mantenimiento'],['actu
 const BUGST=[['nuevo','Nuevo'],['revisando','Revisando'],['arreglado','Arreglado']];
 const day=t=>new Date(t).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 
-let pw=ss.get('dp_pw')||'',st=null,demo=false,tab='estado',draft={},bugF='nuevo',appF='pendiente';
+let pw=ss.get('dp_pw')||'',st=null,tab='estado',draft={},bugF='nuevo',appF='pendiente';
 
-const SAMPLE={
-  status:{state:'online',version:'1.4.2',next:'Sábado 27 de diciembre',message:'¡Nueva zona desbloqueada! Gracias por jugar Dillplex.',updatedAt:Date.now()-3*3600e3},
-  codes:[{code:'DILLPLEX2026',reward:'500 monedas',active:true},{code:'PEPINILLO',reward:'Mascota exclusiva',active:true},{code:'BETA',reward:'Título de pionero',active:false}],
-  poll:{id:'demo',question:'¿Qué quieres en la próxima actualización?',options:['Un mapa nuevo','Más mascotas','Modo competitivo','Eventos cada semana'],counts:[42,31,27,18],total:118},
-  bugs:[{id:'b1',user:'pepino_pro',device:'Celular',kind:'El juego se cierra',severity:'Alta',desc:'Cuando abro la tienda el juego se cierra solo.',steps:'1. Entro al juego\n2. Toco Tienda\n3. Se cierra',status:'nuevo',createdAt:Date.now()-40*60e3},{id:'b2',user:'LunaBlox',device:'PC',kind:'Error visual',severity:'Baja',desc:'Mi mascota sale flotando arriba del personaje.',steps:'',status:'revisando',createdAt:Date.now()-26*3600e3}],
-  apps:[{id:'a1',name:'Sofi Juega',user:'sofi_juega',platform:'TikTok',link:'https://www.tiktok.com/@ejemplo',followers:'10 mil a 100 mil',contact:'sofi#1234',why:'Hago clips de juegos de bloques y a mi comunidad le encantaría Dillplex.',status:'pendiente',createdAt:Date.now()-5*3600e3}]
-};
 
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
 
-function local(p){
-  const a=p.action;
-  if(a==='status')st.status={...p.status,updatedAt:Date.now()};
-  if(a==='codes')st.codes=p.codes.filter(c=>c.code.trim());
-  if(a==='poll')st.poll={id:'d'+Date.now(),question:p.question,options:p.options,counts:p.options.map(()=>0),total:0};
-  if(a==='closePoll')st.poll=null;
-  if(a==='bug'||a==='app'){const L=a==='bug'?st.bugs:st.apps,i=L.findIndex(x=>x.id===p.id);if(i>-1){if(p.delete)L.splice(i,1);else L[i]={...L[i],status:p.status}}}
-  return structuredClone(st);
-}
 async function api(payload){
-  if(demo)return payload?local(payload):structuredClone(st);
   let r;
   try{r=await fetch('/api/admin',{method:payload?'POST':'GET',headers:{'Content-Type':'application/json','x-admin-password':pw},body:payload?JSON.stringify(payload):undefined,cache:'no-store'})}
   catch{throw{code:'offline'}}
@@ -145,22 +141,43 @@ async function api(payload){
   if(!r.ok)throw{code:j.error,msg:j.message};
   return j;
 }
-const why=e=>({unauthorized:'Contraseña incorrecta.',no_password:'Falta poner ADMIN_PASSWORD (8 caracteres o más) en Vercel y volver a publicar.',no_db:'Falta conectar la base de datos (Upstash Redis) en Vercel.',rate:'Demasiados intentos. Espera 15 minutos.',offline:'No encontré el servidor. Si estás viendo la vista previa, prueba la demo.'}[e.code]||e.msg||'Algo salió mal. Intenta otra vez.');
+const why=e=>({unauthorized:'Contraseña incorrecta.',no_db:'Falta conectar la base de datos (Upstash Redis) en Vercel.',rate:'Demasiados intentos. Espera 15 minutos.',offline:'No encontré el servidor. Revisa tu conexión.',taken:'Ya se creó una contraseña. Entra con ella.'}[e.code]||e.msg||'Algo salió mal. Intenta otra vez.');
 
 function resetDrafts(){draft={codes:structuredClone(st.codes||[]),q:draft.q||'',opts:draft.opts||['','']}}
 
-function start(){
-  $('#login').hidden=true;$('#app').hidden=false;$('#logout').hidden=false;$('#demoBar').hidden=!demo;
-  resetDrafts();render();
+function show(id){for(const x of['#wait','#login','#setup','#info','#app'])$(x).hidden=x!==id;$('#logout').hidden=id!=='#app'}
+function start(){show('#app');resetDrafts();render()}
+async function boot(){
+  show('#wait');
+  try{st=await api();start()}
+  catch(err){
+    if(err.code==='setup')show('#setup');
+    else if(err.code==='unauthorized'){ss.del('dp_pw');pw='';show('#login')}
+    else{
+      $('#infoT').textContent=err.code==='no_db'?'Falta la base de datos':'No se pudo conectar';
+      $('#infoP').textContent=err.code==='no_db'?'En vercel.com abre tu proyecto, ve a Storage, crea Upstash for Redis y conéctalo. Luego vuelve a publicar el sitio y recarga esta página.':why(err);
+      show('#info');
+    }
+  }
 }
+$('#retry').addEventListener('click',boot);
 $('#loginForm').addEventListener('submit',async e=>{
   e.preventDefault();pw=$('#pw').value;$('#loginBtn').disabled=true;$('#loginMsg').textContent='';
   try{st=await api();ss.set('dp_pw',pw);$('#pw').value='';start()}
-  catch(err){$('#loginMsg').textContent=why(err);if(err.code==='offline')$('#demoBtn').hidden=false}
+  catch(err){$('#loginMsg').textContent=why(err)}
   $('#loginBtn').disabled=false;
 });
-$('#demoBtn').addEventListener('click',()=>{demo=true;st=structuredClone(SAMPLE);start()});
-$('#logout').addEventListener('click',()=>{ss.del('dp_pw');pw='';st=null;demo=false;$('#app').hidden=true;$('#logout').hidden=true;$('#demoBar').hidden=true;$('#login').hidden=false});
+$('#setupForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const a=$('#np1').value,b=$('#np2').value,m=$('#setupMsg');
+  if(a.length<8){m.textContent='Usa 8 caracteres o más.';return}
+  if(a!==b){m.textContent='Las dos contraseñas no son iguales.';return}
+  $('#setupBtn').disabled=true;m.textContent='';
+  try{st=await api({action:'setup',password:a});pw=a;ss.set('dp_pw',pw);$('#np1').value=$('#np2').value='';start();toast('¡Contraseña creada! Ya eres admin.')}
+  catch(err){m.textContent=why(err);if(err.code==='taken')setTimeout(()=>show('#login'),1500)}
+  $('#setupBtn').disabled=false;
+});
+$('#logout').addEventListener('click',()=>{ss.del('dp_pw');pw='';st=null;show('#login')});
 
 /* ---------- Pestañas ---------- */
 function render(){
@@ -277,7 +294,7 @@ $('#panel').addEventListener('submit',e=>{
   }
 });
 
-if(pw){api().then(j=>{st=j;start()}).catch(()=>{ss.del('dp_pw');pw=''})}
+boot();
 }
 </script>
 </body>

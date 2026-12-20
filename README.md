@@ -15,29 +15,15 @@ api/            backend (Vercel Functions)
 
 Data lives in an Upstash Redis database, connected through Vercel.
 
-## Put it online (about 10 minutes)
+## Put it online
 
-Run these in a terminal, inside this `dillplex` folder:
+The site deploys from GitHub: every push to `main` goes live on Vercel automatically.
 
-1. **Install the Vercel CLI and log in** (skip if you already did):
-   ```
-   npm install --global vercel@latest
-   vercel login
-   ```
-2. **Create the project.** When it asks which scope, choose your team (`latambloxs-projects`). Accept the other defaults.
-   ```
-   vercel
-   ```
-3. **Add the database.** On vercel.com, open the dillplex project, go to **Storage**, choose **Upstash for Redis** (free plan), create it, and connect it to the project. Or from the terminal, run `vercel install upstash` and pick Redis.
-4. **Set your admin password.** Choose a long password that only you know, with 8 or more characters. The command asks you to type it:
-   ```
-   vercel env add ADMIN_PASSWORD production
-   ```
-5. **Publish:**
-   ```
-   vercel --prod
-   ```
-6. Open `https://<your-project>.vercel.app/admin`, log in with your password, then set the game status, add codes and create your first poll.
+1. On vercel.com, import this repository (**Add New → Project → dillplex → Deploy**).
+2. In the project, open **Storage**, create **Upstash for Redis** (free plan) and connect it to the project. Then redeploy (or push any change).
+3. Open `https://<your-project>.vercel.app/admin`. The first visit asks you to **create your admin password**. Do this right away, because whoever opens /admin first sets it.
+
+Forgot the password? In the project's **Settings → Environment Variables**, add `ADMIN_PASSWORD` with a new password (8+ characters) and redeploy. When it's set, it replaces the one you created.
 
 ## Your own domain (later)
 
@@ -47,5 +33,6 @@ After you buy the domain, add it in the project's **Settings → Domains** on ve
 
 - **Voting:** each browser can vote once per poll, and each network can cast at most 5 votes per poll. That stops most cheating but not all of it.
 - **Spam:** each network can send at most 5 bug reports and 3 creator applications per hour. The forms also include a hidden spam trap.
+- **Admin password:** stored only as a scrypt hash in the database, never in plain text.
 - **Privacy:** visitor IP addresses are never stored. Only a scrambled version is kept, and it's used only for the limits above. Creator applications ask applicants to confirm they're 13 or older.
 - **Changing text:** headings, the creator perks and the other fixed text live in `index.html`. Edit the file, then run `vercel --prod` again.

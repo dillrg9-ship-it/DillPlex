@@ -43,7 +43,6 @@ p{margin:0 0 1em}a{color:inherit}
 .nav nav a:hover,.nav nav a:focus-visible{color:var(--yel)}
 .nav nav a:hover::before{content:"▶ ";font-size:12px}
 </style>
-<div id="preview" class="pv" hidden></div>
 <header class="nav">
   <a class="logo" href="#inicio"><span class="spr" data-s="gem" data-z="30"></span>DILLPLEX</a>
   <nav aria-label="Secciones"><a href="#estado">Estado</a><a href="#codigos">Códigos</a><a href="#votar">Votación</a><a href="#bugs">Reportar bug</a><a href="#creadores">Creadores</a></nav>
@@ -254,12 +253,6 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:10px}
       <h2><span class="spr" data-s="play"></span>Creadores</h2>
       <p class="sub">¿Haces videos de Dillplex en TikTok o YouTube? Aplica para ser creador oficial y crece junto al juego.</p>
       <div class="plats"><div class="plat fr tt"><span class="spr" data-s="note"></span><span>TikTok</span></div><div class="plat fr"><span class="spr" data-s="play"></span><span>YouTube</span></div></div>
-      <ul class="ticks">
-        <li>Un código exclusivo para tu comunidad.</li>
-        <li>Acceso anticipado a las actualizaciones.</li>
-        <li>Rol de creador y menciones en el juego.</li>
-      </ul>
-      <p class="small">Beneficios de ejemplo: cámbialos por los tuyos.</p>
     </div>
     <form id="appForm" class="form fr">
       <h3>Aplicación de creador</h3>
@@ -298,7 +291,7 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:10px}
 <footer class="band foot">
   <div class="wrap fgrid">
     <a class="logo" href="#inicio"><span class="spr" data-s="gem" data-z="30"></span>DILLPLEX</a>
-    <nav aria-label="Pie de página"><a href="#estado">Estado</a><a href="#codigos">Códigos</a><a href="#votar">Votación</a><a href="#bugs">Reportar bug</a><a href="#creadores">Creadores</a><a href="admin.html" id="adminLink" hidden>Panel de admin</a></nav>
+    <nav aria-label="Pie de página"><a href="#estado">Estado</a><a href="#codigos">Códigos</a><a href="#votar">Votación</a><a href="#bugs">Reportar bug</a><a href="#creadores">Creadores</a></nav>
     <p>© 2026 Dillplex</p>
   </div>
 </footer>
@@ -339,11 +332,6 @@ try{
 }catch{}
 
 /* ---------- Datos ---------- */
-const SAMPLE={
-  status:{state:'online',version:'1.4.2',message:'¡Nueva zona desbloqueada! Gracias por jugar Dillplex.',next:'Sábado 27 de diciembre',updatedAt:Date.now()-3*3600e3},
-  codes:[{code:'DILLPLEX2026',reward:'500 monedas',active:true},{code:'PEPINILLO',reward:'Mascota exclusiva',active:true},{code:'NAVIDAD',reward:'Doble XP por 30 minutos',active:true},{code:'BETA',reward:'Título de pionero',active:false}],
-  poll:{id:'demo',question:'¿Qué quieres en la próxima actualización?',options:['Un mapa nuevo','Más mascotas','Modo competitivo','Eventos cada semana'],counts:[42,31,27,18],total:118}
-};
 const ST={online:['En línea','#3fbf4a'],mantenimiento:['Mantenimiento','#ffd23f'],actualizando:['Actualizando','#4fa3ff'],caido:['Caído','#e8413b']};
 let data=null,mode='loading';
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
@@ -384,15 +372,10 @@ async function load(){
   try{
     const r=await fetch('/api/site',{cache:'no-store',signal:ctl.signal});
     const j=await r.json();
-    if(r.ok){data=j;mode='live'}
-    else if(j&&j.error==='no_db'){data=structuredClone(SAMPLE);mode='nodb'}
-    else throw 0;
-  }catch{data=structuredClone(SAMPLE);mode='preview'}
+    if(!r.ok)throw 0;
+    data=j;mode='live';
+  }catch{data={status:null,codes:[],poll:null};mode='off'}
   clearTimeout(t);
-  if(mode!=='live'){
-    const b=$('#preview');b.hidden=false;$('#adminLink').hidden=false;
-    b.textContent=mode==='nodb'?'Falta conectar la base de datos en Vercel. Por ahora ves datos de ejemplo.':'Vista previa con datos de ejemplo. Los votos, reportes y aplicaciones se guardarán de verdad cuando el sitio esté en Vercel.';
-  }
   draw();
 }
 
@@ -408,7 +391,6 @@ $('#codes').addEventListener('click',async e=>{
 $('#poll').addEventListener('click',async e=>{
   const b=e.target.closest('.opt');if(!b)return;
   const i=Number(b.dataset.i),p=data.poll;
-  if(mode!=='live'){p.counts[i]++;p.total++;store.set('dp_voted_'+p.id,i);drawPoll();return}
   document.querySelectorAll('.opt').forEach(x=>x.disabled=true);
   try{
     const r=await fetch('/api/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pollId:p.id,option:i,voter})});
@@ -426,7 +408,7 @@ function hook(id,url,msgId,okText){
   f.addEventListener('submit',async e=>{
     e.preventDefault();
     if(!f.reportValidity())return;
-    if(mode!=='live'){say(m,'Vista previa: este formulario funcionará cuando el sitio esté en Vercel. No se envió nada.','warn');return}
+    if(mode!=='live'){say(m,'Ahora mismo no se puede enviar. Intenta otra vez en un rato.','err');return}
     const btn=f.querySelector('.send'),body=Object.fromEntries(new FormData(f));
     btn.disabled=true;say(m,'Enviando…');
     try{
