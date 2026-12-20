@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dillplex</title>
-<meta name="claude:search" content="Sitio oficial en español del juego Dillplex con estilo pixel art: fondo azul profundo, marcos turquesa de píxeles y un mapa de niveles que conecta las secciones. Muestra el estado del juego, códigos para copiar, una cuenta regresiva para la próxima actualización, adelantos con imágenes, una votación de la comunidad con barras de vida, un formulario de bugs y una aplicación para creadores de TikTok y YouTube. Retro 8-bit, arcade, level select.">
+<meta name="claude:search" content="Sitio oficial en español de Dillplex y su juego de Roblox Create And Steal a Clown con estilo pixel art: fondo azul profundo, marcos turquesa de píxeles y un mapa de niveles que conecta las secciones. Muestra el estado del juego, códigos para copiar, una cuenta regresiva para la próxima actualización, adelantos con imágenes, una votación de la comunidad con barras de vida, un formulario de bugs y una aplicación para creadores de TikTok y YouTube, con botones para abrir el juego en Roblox. Retro 8-bit, arcade, level select.">
 <meta name="description" content="Códigos, estado del juego, votaciones y más. Todo lo de Dillplex en un solo lugar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,6 +25,7 @@ p{margin:0 0 1em}a{color:inherit}
 .fr{position:relative;background:var(--panel);border:12px solid var(--teal);border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%230b0e17' d='M1 0h10v1h1v10h-1v1H1v-1H0V1h1z'/%3E%3Cpath fill='%238ef0f4' d='M1 1h10v10H1z'/%3E%3Cpath fill='%2339b3c2' d='M2 2h8v8H2z'/%3E%3Cpath fill='%231c6b78' d='M3 3h6v6H3z'/%3E%3Cpath fill='%23fff' d='M1 1h2v1H1zM9 1h2v1H9zM1 10h2v1H1zM9 10h2v1H9zM1 2h1v1H1zM10 2h1v1h-1zM1 9h1v1H1zM10 9h1v1h-1z'/%3E%3C/svg%3E") 4 / 12px stretch}
 .pb{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:4px 22px 8px;font:12px/1.3 var(--px);text-decoration:none;color:var(--k);background:var(--yel);border:0;cursor:pointer;box-shadow:inset -4px -6px 0 var(--yelD),inset 4px 4px 0 #fff3a6,0 0 0 4px var(--k),0 8px 0 4px var(--k);margin-bottom:8px}
 .pb:hover{background:#ffe066}.pb:active{transform:translateY(4px);box-shadow:inset -4px -6px 0 var(--yelD),inset 4px 4px 0 #fff3a6,0 0 0 4px var(--k),0 4px 0 4px var(--k)}
+.pb.grn{background:var(--grn);color:var(--k);box-shadow:inset -4px -6px 0 #23802f,inset 4px 4px 0 #b4f7a6,0 0 0 4px var(--k),0 8px 0 4px var(--k)}.pb.grn:hover{background:#52d35d}
 .pb.red{background:var(--red);color:#fff;box-shadow:inset -4px -6px 0 var(--redD),inset 4px 4px 0 #ff8a80,0 0 0 4px var(--k),0 8px 0 4px var(--k)}.pb.red:hover{background:#f25048}
 .plate{display:inline-block;background:var(--k);color:#fff;font:11px/1.4 var(--px);padding:7px 10px 6px;box-shadow:0 0 0 3px #232838}
 :focus-visible{outline:4px solid var(--yel);outline-offset:4px}
@@ -43,10 +44,12 @@ p{margin:0 0 1em}a{color:inherit}
 .nav nav a{flex:none;padding:10px 12px;font-weight:600;text-decoration:none;color:var(--mute)}
 .nav nav a:hover,.nav nav a:focus-visible{color:var(--yel)}
 .nav nav a:hover::before{content:"▶ ";font-size:12px}
+.nav .pb{min-height:44px;padding:2px 16px 6px;font-size:10px;margin:0 4px 8px 0}
+.nav .right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 </style>
 <header class="nav">
   <a class="logo" href="#inicio"><span class="spr" data-s="gem" data-z="30"></span>DILLPLEX</a>
-  <nav aria-label="Secciones"><a href="#actualizacion" id="navUpd" hidden>Actualización</a><a href="#estado">Estado</a><a href="#adelantos">Sneak peek</a><a href="#codigos">Códigos</a><a href="#votar">Votación</a><a href="#bugs">Reportar bug</a><a href="#creadores">Creadores</a></nav>
+  <div class="right"><nav aria-label="Secciones"><a href="#actualizacion" id="navUpd" hidden>Actualización</a><a href="#estado">Estado</a><a href="#adelantos">Sneak peek</a><a href="#codigos">Códigos</a><a href="#votar">Votación</a><a href="#bugs">Reportar bug</a><a href="#creadores">Creadores</a></nav><a class="pb grn" href="https://www.roblox.com/games/93431436495325/Create-And-Steal-a-clown" target="_blank" rel="noopener noreferrer">Jugar</a></div>
 </header>
 
 <style>
@@ -63,9 +66,11 @@ a.tile:hover{transform:translateY(-6px)}a.tile:hover .plate{color:var(--yel)}
 .boss{grid-area:z;align-self:stretch;position:relative;display:flex;flex-direction:column;justify-content:center;padding:clamp(18px,3vw,36px);background-color:var(--deep);background-size:256px;border:16px solid #3a3e4a;border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%230b0e17' d='M1 0h10v1h1v10h-1v1H1v-1H0V1h1z'/%3E%3Cpath fill='%235f6476' d='M1 1h10v10H1z'/%3E%3Cpath fill='%233a3e4a' d='M2 2h8v8H2z'/%3E%3Cpath fill='%2323262e' d='M3 3h6v6H3z'/%3E%3Cpath fill='%23b9c0cf' d='M5 1h2v2H5zM5 9h2v2H5zM1 5h2v2H1zM9 5h2v2H9zM1 1h2v2H1zM9 1h2v2H9zM1 9h2v2H1zM9 9h2v2H9z'/%3E%3C/svg%3E") 4 / 16px round}
 .chip{display:inline-flex;align-items:center;gap:12px;align-self:flex-start;background:var(--k);padding:8px 14px;font:11px/1.4 var(--px);box-shadow:0 0 0 3px #232838}
 .led{--sc:var(--grn);width:14px;height:14px;flex:none;background:var(--sc);box-shadow:inset -3px -3px 0 rgba(0,0,0,.3),inset 3px 3px 0 rgba(255,255,255,.45);animation:blink 1.4s steps(2) infinite}
-.hero h1{font-size:clamp(30px,5.2vw,60px);color:#fff;margin:22px 0 16px;letter-spacing:.02em;text-shadow:4px 4px 0 var(--tealD),8px 8px 0 var(--k)}
+.boss{container-type:inline-size}
+.hero h1{font-size:clamp(20px,2.8vw,38px);font-size:clamp(20px,11cqi,60px);color:#fff;margin:22px 0 16px;letter-spacing:.02em;text-shadow:4px 4px 0 var(--tealD),8px 8px 0 var(--k)}
 .lead{font-size:clamp(19px,2vw,22px);color:var(--ink);max-width:28em}
-.cta{display:flex;flex-wrap:wrap;gap:18px;margin:8px 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:18px;margin:8px 0 10px}
+.game{color:var(--mute);margin:6px 0 24px}.game b{color:var(--ink);font-weight:600}
 .hst{display:flex;flex-wrap:wrap;gap:14px}
 .hs{background:var(--k);padding:10px 14px;box-shadow:0 0 0 3px #232838;font-size:15px;color:var(--mute)}
 .hs b{display:block;font:16px/1.4 var(--px);color:var(--yel);margin-top:4px}
@@ -84,7 +89,8 @@ a.tile:hover{transform:translateY(-6px)}a.tile:hover .plate{color:var(--yel)}
       <p class="chip"><i class="led" id="hLed"></i><span id="hState">Cargando estado…</span></p>
       <h1>DILLPLEX</h1>
       <p class="lead">Códigos, estado del juego, votaciones y más. Todo lo de Dillplex en un solo lugar.</p>
-      <div class="cta"><a class="pb" href="#codigos">Ver códigos</a><a class="pb red" href="#votar">Votar</a></div>
+      <div class="cta"><a class="pb grn" href="https://www.roblox.com/games/93431436495325/Create-And-Steal-a-clown" target="_blank" rel="noopener noreferrer">Jugar ahora</a><a class="pb" href="#codigos">Códigos</a><a class="pb red" href="#votar">Votar</a></div>
+      <p class="game">Juega <b>Create And Steal a Clown</b> en Roblox.</p>
       <div class="hst">
         <div class="hs">Códigos activos<b id="fCodes">–</b></div>
         <div class="hs">Votos<b id="fVotes">–</b></div>
@@ -197,6 +203,7 @@ a.tile:hover{transform:translateY(-6px)}a.tile:hover .plate{color:var(--yel)}
   <div class="wrap">
     <h2><span class="spr" data-s="key"></span>Códigos</h2>
     <p class="sub">Canjéalos en el juego antes de que expiren. Toca “Copiar” y pégalo en el juego.</p>
+    <p><a class="pb grn" href="https://www.roblox.com/games/93431436495325/Create-And-Steal-a-clown" target="_blank" rel="noopener noreferrer">Abrir el juego</a></p>
     <div class="codes" id="codes"></div>
   </div>
 </section>
@@ -346,7 +353,7 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:10px}
 <footer class="band foot">
   <div class="wrap fgrid">
     <a class="logo" href="#inicio"><span class="spr" data-s="gem" data-z="30"></span>DILLPLEX</a>
-    <nav aria-label="Pie de página"><a href="#estado">Estado</a><a href="#codigos">Códigos</a><a href="#votar">Votación</a><a href="#bugs">Reportar bug</a><a href="#creadores">Creadores</a></nav>
+    <nav aria-label="Pie de página"><a href="#estado">Estado</a><a href="#codigos">Códigos</a><a href="#votar">Votación</a><a href="#bugs">Reportar bug</a><a href="#creadores">Creadores</a><a href="https://www.roblox.com/games/93431436495325/Create-And-Steal-a-clown" target="_blank" rel="noopener noreferrer">Jugar en Roblox</a></nav>
     <p>© 2026 Dillplex</p>
   </div>
 </footer>
