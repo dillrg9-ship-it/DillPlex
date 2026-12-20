@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dillplex</title>
+<meta name="claude:search" content="Sitio oficial en español del juego Dillplex con estilo pixel art: fondo azul profundo, marcos turquesa de píxeles y un mapa de niveles que conecta las secciones. Muestra el estado del juego, códigos para copiar, una votación de la comunidad con barras de vida, un formulario de bugs y una aplicación para creadores de TikTok y YouTube. Retro 8-bit, arcade, level select.">
+<meta name="description" content="Códigos, estado del juego, votaciones y más. Todo lo de Dillplex en un solo lugar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#10275a;--deep:#0a1632;--panel:#0d1d44;--ink:#f1f6ff;--mute:#a9bde3;--k:#0b0e17;--teal:#39b3c2;--tealL:#8ef0f4;--tealD:#1c6b78;--red:#e8413b;--redD:#a3221d;--yel:#ffd23f;--yelD:#c48a12;--grn:#3fbf4a;--pipe:#767987;--px:"Press Start 2P",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);background-size:256px;image-rendering:pixelated;color:var(--ink);font:500 18px/1.5 "Pixelify Sans",system-ui,sans-serif;overflow-x:clip}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.09) 3px 4px);z-index:20}
+h1,h2,h3{font-family:var(--px);font-weight:400;margin:0 0 .6em;line-height:1.35}
+h2{display:flex;align-items:center;gap:14px;font-size:clamp(17px,2.8vw,28px);text-shadow:3px 3px 0 var(--k)}
+h2 svg{flex:none;width:clamp(30px,4vw,44px);height:auto}
+p{margin:0 0 1em}a{color:inherit}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.fr{position:relative;background:var(--panel);border:12px solid var(--teal);border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%230b0e17' d='M1 0h10v1h1v10h-1v1H1v-1H0V1h1z'/%3E%3Cpath fill='%238ef0f4' d='M1 1h10v10H1z'/%3E%3Cpath fill='%2339b3c2' d='M2 2h8v8H2z'/%3E%3Cpath fill='%231c6b78' d='M3 3h6v6H3z'/%3E%3Cpath fill='%23fff' d='M1 1h2v1H1zM9 1h2v1H9zM1 10h2v1H1zM9 10h2v1H9zM1 2h1v1H1zM10 2h1v1h-1zM1 9h1v1H1zM10 9h1v1h-1z'/%3E%3C/svg%3E") 4 / 12px stretch}
+.pb{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:4px 22px 8px;font:12px/1.3 var(--px);text-decoration:none;color:var(--k);background:var(--yel);border:0;cursor:pointer;box-shadow:inset -4px -6px 0 var(--yelD),inset 4px 4px 0 #fff3a6,0 0 0 4px var(--k),0 8px 0 4px var(--k);margin-bottom:8px}
+.pb:hover{background:#ffe066}.pb:active{transform:translateY(4px);box-shadow:inset -4px -6px 0 var(--yelD),inset 4px 4px 0 #fff3a6,0 0 0 4px var(--k),0 4px 0 4px var(--k)}
+.pb.red{background:var(--red);color:#fff;box-shadow:inset -4px -6px 0 var(--redD),inset 4px 4px 0 #ff8a80,0 0 0 4px var(--k),0 8px 0 4px var(--k)}.pb.red:hover{background:#f25048}
+.plate{display:inline-block;background:var(--k);color:#fff;font:11px/1.4 var(--px);padding:7px 10px 6px;box-shadow:0 0 0 3px #232838}
+:focus-visible{outline:4px solid var(--yel);outline-offset:4px}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.pv{background:var(--yel);color:var(--k);font:600 16px "Pixelify Sans",sans-serif;text-align:center;padding:8px 16px}
+.nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;padding:10px max(4vw,16px);background:var(--k);border-bottom:4px solid var(--teal);z-index:10}
+@media(min-width:900px){.nav{position:sticky;top:0}}
+.logo{display:flex;align-items:center;gap:10px;font:16px var(--px);text-decoration:none;color:#fff;text-shadow:3px 3px 0 var(--tealD)}
+.nav nav{display:flex;overflow-x:auto}
+.nav nav a{flex:none;padding:10px 12px;font-weight:600;text-decoration:none;color:var(--mute)}
+.nav nav a:hover,.nav nav a:focus-visible{color:var(--yel)}
+.nav nav a:hover::before{content:"▶ ";font-size:12px}
+</style>
+<div id="preview" class="pv" hidden></div>
+<header class="nav">
+  <a class="logo" href="#inicio"><span class="spr" data-s="gem" data-z="30"></span>DILLPLEX</a>
+  <nav aria-label="Secciones"><a href="#estado">Estado</a><a href="#codigos">Códigos</a><a href="#votar">Votación</a><a href="#bugs">Reportar bug</a><a href="#creadores">Creadores</a></nav>
+</header>
+
+<style>
+.hero{padding-top:clamp(28px,4vw,64px);padding-bottom:clamp(48px,6vw,96px)}
+.map{--g:40px;max-width:1240px;margin:0 auto;display:grid;isolation:isolate;gap:var(--g);grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.75fr);grid-template-areas:"a b c z" "d e f z";align-items:center}
+.tile{position:relative;display:grid;place-items:center;aspect-ratio:1;margin-bottom:22px;text-decoration:none;background:radial-gradient(circle at 50% 42%,#1b4594,var(--deep) 72%);transition:transform .15s}
+.tile svg{width:54%;height:auto}
+.tile .plate{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);white-space:nowrap}
+a.tile:hover{transform:translateY(-6px)}a.tile:hover .plate{color:var(--yel)}
+.lock{opacity:.55}
+.cr::after,.cd::before{content:"";position:absolute;z-index:-1;background:var(--pc,var(--pipe));box-shadow:0 0 0 3px var(--k),inset 0 2px 0 rgba(255,255,255,.3)}
+.cr::after{left:100%;top:46%;width:calc(var(--g) + 24px);height:8px}
+.cd::before{top:100%;left:calc(50% - 4px);width:8px;height:calc(var(--g) + 30px)}
+.boss{grid-area:z;align-self:stretch;position:relative;display:flex;flex-direction:column;justify-content:center;padding:clamp(18px,3vw,36px);background-color:var(--deep);background-size:256px;border:16px solid #3a3e4a;border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%230b0e17' d='M1 0h10v1h1v10h-1v1H1v-1H0V1h1z'/%3E%3Cpath fill='%235f6476' d='M1 1h10v10H1z'/%3E%3Cpath fill='%233a3e4a' d='M2 2h8v8H2z'/%3E%3Cpath fill='%2323262e' d='M3 3h6v6H3z'/%3E%3Cpath fill='%23b9c0cf' d='M5 1h2v2H5zM5 9h2v2H5zM1 5h2v2H1zM9 5h2v2H9zM1 1h2v2H1zM9 1h2v2H9zM1 9h2v2H1zM9 9h2v2H9z'/%3E%3C/svg%3E") 4 / 16px round}
+.chip{display:inline-flex;align-items:center;gap:12px;align-self:flex-start;background:var(--k);padding:8px 14px;font:11px/1.4 var(--px);box-shadow:0 0 0 3px #232838}
+.led{--sc:var(--grn);width:14px;height:14px;flex:none;background:var(--sc);box-shadow:inset -3px -3px 0 rgba(0,0,0,.3),inset 3px 3px 0 rgba(255,255,255,.45);animation:blink 1.4s steps(2) infinite}
+.hero h1{font-size:clamp(30px,5.2vw,60px);color:#fff;margin:22px 0 16px;letter-spacing:.02em;text-shadow:4px 4px 0 var(--tealD),8px 8px 0 var(--k)}
+.lead{font-size:clamp(19px,2vw,22px);color:var(--ink);max-width:28em}
+.cta{display:flex;flex-wrap:wrap;gap:18px;margin:8px 0 26px}
+.hst{display:flex;flex-wrap:wrap;gap:14px}
+.hs{background:var(--k);padding:10px 14px;box-shadow:0 0 0 3px #232838;font-size:15px;color:var(--mute)}
+.hs b{display:block;font:16px/1.4 var(--px);color:var(--yel);margin-top:4px}
+@media(max-width:900px){.map{--g:28px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"z z z" "a b c" "d e f"}.cr::after,.cd::before{display:none}.boss{margin-bottom:12px}}
+@media(max-width:560px){.map{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"z z" "a b" "c d" "e f"}.tile .plate{font-size:10px}}
+</style>
+<section id="inicio" class="hero band">
+  <div class="map">
+    <a class="tile fr cr cd" href="#estado" style="grid-area:a;--pc:var(--grn)"><span class="spr" data-s="heart"></span><b class="plate">Estado</b></a>
+    <a class="tile fr cr cd" href="#codigos" style="grid-area:b"><span class="spr" data-s="key"></span><b class="plate">Códigos</b></a>
+    <a class="tile fr cr" href="#votar" style="grid-area:c"><span class="spr" data-s="vote"></span><b class="plate">Votación</b></a>
+    <a class="tile fr cr" href="#bugs" style="grid-area:d;--pc:var(--grn)"><span class="spr" data-s="bug"></span><b class="plate">Bugs</b></a>
+    <a class="tile fr cr" href="#creadores" style="grid-area:e"><span class="spr" data-s="play"></span><b class="plate">Creadores</b></a>
+    <div class="tile fr cr lock" style="grid-area:f" aria-label="Sección bloqueada, próximamente"><span class="spr" data-s="lock"></span><b class="plate">???</b></div>
+    <div class="boss" id="boss">
+      <p class="chip"><i class="led" id="hLed"></i><span id="hState">Cargando estado…</span></p>
+      <h1>DILLPLEX</h1>
+      <p class="lead">Códigos, estado del juego, votaciones y más. Todo lo de Dillplex en un solo lugar.</p>
+      <div class="cta"><a class="pb" href="#codigos">Ver códigos</a><a class="pb red" href="#votar">Votar</a></div>
+      <div class="hst">
+        <div class="hs">Códigos activos<b id="fCodes">–</b></div>
+        <div class="hs">Votos<b id="fVotes">–</b></div>
+        <div class="hs">Versión<b id="fVer">–</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sub{color:var(--mute);font-size:19px;max-width:36em}
+.stat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(18px,3vw,40px);padding:clamp(18px,3vw,36px);margin-top:20px}
+@media(max-width:760px){.stat{grid-template-columns:minmax(0,1fr)}}
+.sbig{display:flex;align-items:center;gap:22px}
+.sbig .led{width:44px;height:44px;box-shadow:0 0 0 4px var(--k),inset -6px -6px 0 rgba(0,0,0,.3),inset 6px 6px 0 rgba(255,255,255,.45)}
+.sbig small{display:block;color:var(--mute);font-size:17px}
+.sbig strong{display:block;font:400 clamp(18px,2.6vw,28px)/1.35 var(--px);color:var(--sc,var(--grn));text-shadow:3px 3px 0 var(--k)}
+.sdl{margin:0;display:grid;gap:10px}
+.sdl div{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--deep);padding:10px 14px;box-shadow:0 0 0 3px var(--k)}
+.sdl dt{color:var(--mute)}.sdl dd{margin:0;font:13px/1.5 var(--px);text-align:end}
+.dlg{grid-column:1/-1;position:relative;margin:6px 0 0;background:var(--deep);border:4px solid #fff;box-shadow:0 0 0 4px var(--k),inset 0 0 0 4px var(--k);padding:18px 22px 28px;font-size:21px}
+.dlg b{display:block;color:var(--yel);font:11px var(--px);margin-bottom:10px}
+.dlg::after{content:"▼";position:absolute;right:16px;bottom:6px;font-size:14px;color:var(--yel);animation:blink 1s steps(2) infinite}
+.dlg[hidden]{display:none}
+</style>
+<section id="estado" class="band">
+  <div class="wrap">
+    <h2><span class="spr" data-s="heart"></span>Estado del juego</h2>
+    <p class="sub">Revisa aquí si el juego está en línea antes de entrar.</p>
+    <div class="stat fr" id="stat">
+      <div class="sbig"><i class="led" id="sLed"></i><div><small>Ahora mismo</small><strong id="sName">Cargando…</strong></div></div>
+      <dl class="sdl">
+        <div><dt>Versión</dt><dd id="sVer">—</dd></div>
+        <div><dt>Actualizado</dt><dd id="sUpd">—</dd></div>
+        <div><dt>Próxima actualización</dt><dd id="sNext">—</dd></div>
+      </dl>
+      <p class="dlg" id="sDlg" hidden><b>Equipo Dillplex:</b><span id="sMsg"></span></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.alt{background:rgba(5,12,32,.45);border-block:4px solid var(--k)}
+.codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:28px;margin-top:24px}
+.tk{display:flex;flex-direction:column;gap:16px;padding:18px}
+.tk .top{display:flex;gap:14px;align-items:center}
+.tk svg{flex:none;width:48px;height:auto}
+.tk code{display:block;font:15px/1.5 var(--px);color:var(--yel);overflow-wrap:anywhere;text-shadow:2px 2px 0 var(--k)}
+.tk p{margin:0;color:var(--ink);font-size:18px}
+.tag{display:inline-block;font:9px/1 var(--px);padding:6px 8px 5px;margin-bottom:8px;background:var(--grn);color:var(--k)}
+.tk .pb{width:100%}
+.off{filter:grayscale(1);opacity:.6}.off code{text-decoration:line-through}.off .tag{background:var(--mute)}.off .pb{cursor:not-allowed}
+.empty{font-size:20px;color:var(--mute)}
+</style>
+<section id="codigos" class="band alt">
+  <div class="wrap">
+    <h2><span class="spr" data-s="key"></span>Códigos</h2>
+    <p class="sub">Canjéalos en el juego antes de que expiren. Toca “Copiar” y pégalo en el juego.</p>
+    <div class="codes" id="codes"></div>
+  </div>
+</section>
+
+<style>
+.vgrid{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:860px){.vgrid{grid-template-columns:minmax(0,1fr)}}
+.vbig{font:clamp(40px,6vw,64px)/1.2 var(--px);color:var(--yel);text-shadow:4px 4px 0 var(--k);margin:18px 0 0}
+.vbig small{display:block;font:500 19px "Pixelify Sans",sans-serif;color:var(--mute);text-shadow:none;margin-top:8px}
+.poll{padding:clamp(18px,3vw,32px)}
+.poll h3{font-size:clamp(14px,1.8vw,18px);line-height:1.6;text-shadow:2px 2px 0 var(--k)}
+.opts{display:grid;gap:16px;margin-top:6px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 18px;text-align:start;background:#143579;color:var(--ink);font:600 20px "Pixelify Sans",sans-serif;border:0;box-shadow:0 0 0 3px var(--k),inset 0 -5px 0 #0b1f4d;cursor:pointer}
+.opt::before{content:"▶";color:var(--yel);font-size:14px;visibility:hidden}
+.opt:hover,.opt:focus-visible{background:#1c4597;outline:3px solid var(--yel);outline-offset:0}
+.opt:hover::before,.opt:focus-visible::before{visibility:visible}
+.opt:disabled{opacity:.6;cursor:wait}
+.res .row{display:flex;justify-content:space-between;gap:12px;font-size:20px;font-weight:600;margin-bottom:6px}
+.res .row b{font:13px/1.6 var(--px)}
+.res em{font:9px/1 var(--px);font-style:normal;background:var(--yel);color:var(--k);padding:5px 7px 4px;margin-left:10px;vertical-align:3px}
+.hp{height:26px;background:var(--k);padding:4px;box-shadow:0 0 0 3px var(--tealD)}
+.hp i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--teal) 0 12px,var(--tealD) 12px 15px);transition:width .8s steps(12)}
+.me .hp i{background:repeating-linear-gradient(90deg,var(--yel) 0 12px,var(--yelD) 12px 15px)}
+.tot{color:var(--mute);margin:20px 0 0;font-size:18px}
+</style>
+<section id="votar" class="band">
+  <div class="wrap vgrid">
+    <div>
+      <h2><span class="spr" data-s="vote"></span>Votación</h2>
+      <p class="sub">Tú decides qué viene después. Un voto por persona, y ves los resultados al votar.</p>
+      <p class="vbig" id="vBig">–<small>votos hasta ahora</small></p>
+    </div>
+    <div class="poll fr" id="poll" aria-live="polite"><p class="empty">Cargando votación…</p></div>
+  </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.ticks{list-style:none;padding:0;margin:22px 0;display:grid;gap:14px}
+.ticks li{display:flex;gap:14px;align-items:flex-start;font-size:19px}
+.ticks li::before{content:"";flex:none;width:16px;height:16px;margin-top:6px;background:var(--yel);box-shadow:0 0 0 3px var(--k),inset -3px -3px 0 var(--yelD)}
+.form{display:grid;gap:20px;padding:clamp(18px,3vw,32px)}
+.form h3{font-size:clamp(13px,1.6vw,16px);margin:0;text-shadow:2px 2px 0 var(--k)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:20px}
+label,legend{display:grid;gap:8px;font-weight:600;font-size:17px}
+input,select,textarea{font:500 18px "Pixelify Sans",sans-serif;color:var(--ink);background:var(--deep);border:3px solid var(--k);box-shadow:inset 0 0 0 3px var(--tealD);border-radius:0;padding:12px 15px;min-height:54px;width:100%}
+select option{background:var(--deep)}
+::placeholder{color:#6f84ad}
+textarea{min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;box-shadow:inset 0 0 0 3px var(--yel)}
+fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:14px}
+.chips label{position:relative;display:block}
+.chips input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.chips span{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;background:#143579;box-shadow:0 0 0 3px var(--k),inset 0 -4px 0 #0b1f4d;font-size:19px;font-weight:600;cursor:pointer}
+.chips input:checked+span{background:var(--yel);color:var(--k);box-shadow:0 0 0 3px var(--k),inset 0 -4px 0 var(--yelD)}
+.chips input:focus-visible+span{outline:4px solid var(--yel);outline-offset:4px}
+.check{display:flex;gap:14px;align-items:center;font-size:18px;font-weight:500}
+.check input{width:26px;height:26px;min-height:0;padding:0;flex:none;accent-color:var(--yel)}
+.hp2{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form .pb{justify-self:start}.form .pb:disabled{opacity:.6;cursor:wait}
+.msg{margin:0;font-size:19px;font-weight:600;min-height:1.5em}.msg.ok{color:#7dff8a}.msg.err{color:#ff8a80}.msg.warn{color:var(--yel)}
+</style>
+<section id="bugs" class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2><span class="spr" data-s="bug"></span>Reporta un bug</h2>
+      <p class="sub">¿Algo salió mal en el juego? Cuéntanos y lo revisamos. Un buen reporte se arregla más rápido.</p>
+      <ul class="ticks">
+        <li>Di qué pasó y en qué parte del juego.</li>
+        <li>Explica cómo repetirlo, paso a paso.</li>
+        <li>Dinos tu dispositivo: PC, celular, tablet o consola.</li>
+      </ul>
+    </div>
+    <form id="bugForm" class="form fr">
+      <h3>Nuevo reporte</h3>
+      <div class="row">
+        <label for="bUser">Tu usuario en el juego<input id="bUser" name="user" maxlength="40" required autocomplete="nickname"></label>
+        <label for="bDevice">Dispositivo<select id="bDevice" name="device" required><option value="">Elige uno</option><option>PC</option><option>Celular</option><option>Tablet</option><option>Consola</option><option>Otro</option></select></label>
+      </div>
+      <label for="bKind">Tipo de problema<select id="bKind" name="kind" required><option value="">Elige uno</option><option>El juego se cierra</option><option>Error visual</option><option>Problema con un código</option><option>Perdí progreso</option><option>Lag o rendimiento</option><option>Otro</option></select></label>
+      <fieldset><legend>¿Qué tan grave es?</legend>
+        <div class="chips">
+          <label><input type="radio" id="bSev1" name="severity" value="Baja" required><span>Baja</span></label>
+          <label><input type="radio" id="bSev2" name="severity" value="Media"><span>Media</span></label>
+          <label><input type="radio" id="bSev3" name="severity" value="Alta"><span>Alta</span></label>
+        </div>
+      </fieldset>
+      <label for="bDesc">¿Qué pasó?<textarea id="bDesc" name="desc" maxlength="2000" minlength="10" required placeholder="Ej: al abrir la tienda el juego se queda congelado"></textarea></label>
+      <label for="bSteps">¿Cómo lo repetimos? (opcional)<textarea id="bSteps" name="steps" maxlength="2000" placeholder="1. Entro al juego  2. Abro la tienda  3. …"></textarea></label>
+      <div class="hp2" aria-hidden="true"><label for="bWeb">Sitio web<input id="bWeb" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <button class="pb red send" type="submit">Enviar reporte</button>
+      <p class="msg" id="bMsg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<style>
+.plats{display:flex;flex-wrap:wrap;gap:24px;margin:24px 0 8px}
+.plat{display:flex;align-items:center;gap:14px;padding:14px 18px;font:14px var(--px)}
+.plat svg{width:40px;height:auto}
+.tt span{text-shadow:-2px 0 0 #25f4ee,2px 2px 0 var(--red)}
+.small{font-size:16px;color:var(--mute)}
+</style>
+<section id="creadores" class="band">
+  <div class="wrap two">
+    <div>
+      <h2><span class="spr" data-s="play"></span>Creadores</h2>
+      <p class="sub">¿Haces videos de Dillplex en TikTok o YouTube? Aplica para ser creador oficial y crece junto al juego.</p>
+      <div class="plats"><div class="plat fr tt"><span class="spr" data-s="note"></span><span>TikTok</span></div><div class="plat fr"><span class="spr" data-s="play"></span><span>YouTube</span></div></div>
+      <ul class="ticks">
+        <li>Un código exclusivo para tu comunidad.</li>
+        <li>Acceso anticipado a las actualizaciones.</li>
+        <li>Rol de creador y menciones en el juego.</li>
+      </ul>
+      <p class="small">Beneficios de ejemplo: cámbialos por los tuyos.</p>
+    </div>
+    <form id="appForm" class="form fr">
+      <h3>Aplicación de creador</h3>
+      <div class="row">
+        <label for="aName">Nombre o apodo<input id="aName" name="name" maxlength="60" required></label>
+        <label for="aUser">Usuario en el juego<input id="aUser" name="user" maxlength="40" required></label>
+      </div>
+      <fieldset><legend>¿Dónde publicas?</legend>
+        <div class="chips">
+          <label><input type="radio" id="aP1" name="platform" value="TikTok" required><span>TikTok</span></label>
+          <label><input type="radio" id="aP2" name="platform" value="YouTube"><span>YouTube</span></label>
+          <label><input type="radio" id="aP3" name="platform" value="Ambas"><span>Ambas</span></label>
+        </div>
+      </fieldset>
+      <div class="row">
+        <label for="aLink">Link de tu canal<input id="aLink" name="link" type="url" inputmode="url" maxlength="200" required placeholder="https://www.tiktok.com/@tucanal"></label>
+        <label for="aFollow">Seguidores<select id="aFollow" name="followers" required><option value="">Elige uno</option><option>Menos de 1 mil</option><option>1 mil a 10 mil</option><option>10 mil a 100 mil</option><option>Más de 100 mil</option></select></label>
+      </div>
+      <label for="aContact">Discord o correo para contactarte<input id="aContact" name="contact" maxlength="100" required></label>
+      <label for="aWhy">¿Por qué quieres ser creador de Dillplex?<textarea id="aWhy" name="why" maxlength="1500" minlength="10" required></textarea></label>
+      <label class="check" for="aAge"><input type="checkbox" id="aAge" name="age" value="si" required>Tengo 13 años o más (lo piden TikTok y YouTube).</label>
+      <div class="hp2" aria-hidden="true"><label for="aWeb">Sitio web<input id="aWeb" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <button class="pb send" type="submit">Enviar aplicación</button>
+      <p class="msg" id="aMsg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<style>
+.foot{background:var(--k);border-top:4px solid var(--teal)}
+.fgrid{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+.foot nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+.foot nav a{text-decoration:none;padding:8px 0;color:var(--mute)}.foot nav a:hover{color:var(--yel)}
+.foot p{margin:0;color:var(--mute);font-size:16px}
+</style>
+<footer class="band foot">
+  <div class="wrap fgrid">
+    <a class="logo" href="#inicio"><span class="spr" data-s="gem" data-z="30"></span>DILLPLEX</a>
+    <nav aria-label="Pie de página"><a href="#estado">Estado</a><a href="#codigos">Códigos</a><a href="#votar">Votación</a><a href="#bugs">Reportar bug</a><a href="#creadores">Creadores</a><a href="admin.html" id="adminLink" hidden>Panel de admin</a></nav>
+    <p>© 2026 Dillplex</p>
+  </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Pixel art (16×16) ---------- */
+const PAL={k:'#0b0e17',r:'#e8413b',d:'#a3221d',w:'#ffffff',y:'#ffd23f',Y:'#fff3a6',o:'#c48a12',g:'#3fbf4a',G:'#8ef07a',T:'#39b3c2',L:'#8ef0f4',D:'#1c6b78',s:'#9aa3b5',p:'#7d8aa8',c:'#25f4ee'};
+const half=a=>a.map(r=>r+[...r].reverse().join(''));
+const SPR={
+  heart:half(['........','..kkkk..','.krrrrk.','krwwrrrr','krwrrrrr','krrrrrrr','.krrrrrr','..krrrrr','...krrrr','....krrr','.....krr','......kr','.......k','........','........','........']),
+  key:['................','....kkkkk.......','...kyYyyyk......','..kyYkkkyyk.....','..kyk...kyk.....','..kyk...kyk.....','..kyykkkyok.....','...kyyyyok......','....kkyokk......','.....kyokkk.....','.....kyyyyk.....','.....kyokkk.....','.....kyyyk......','.....kyokk......','......kk........','................'],
+  bug:half(['....k...','.....k..','......kk','.....kGG','....kGwk','.k..kGGG','..kkkkkk','...kgGgg','kk.kgGgk','..kggggk','.k.kgggk','k..kgggk','....kggk','.....kkk','........','........']),
+  vote:half(['........','....kkkk','....kwww','....kwpp','....kwww','kkkkkwpp','kTTTkkkk','kTTTTTTT','kLLLLLLL','kTTkyyyy','kTTkyyyy','kTTkkkkk','kTTTTTTT','kDDDDDDD','kkkkkkkk','........']),
+  play:['................','................','..kkkkkkkkkkkk..','.krrrrrrrrrrrrk.','krrrrrrrrrrrrrrk','krrrrrwrrrrrrrrk','krrrrrwwrrrrrrrk','krrrrrwwwrrrrrrk','krrrrrwwwwrrrrrk','krrrrrwwwrrrrrrk','krrrrrwwrrrrrrrk','krrrrrwrrrrrrrrk','krrrrrrrrrrrrrrk','.kddddddddddddk.','..kkkkkkkkkkkk..','................'],
+  note:['................','.........kkk....','.........kwck...','.........kwwck..','.........kwk.ck.','.........kwk..k.','.........kwk....','.....kkkkkwk....','....krwwwwwk....','...krwwwwwwk....','...kcwwwwwwk....','...kcwwwwwk.....','....kccwwk......','.....kkkk.......','................','................'],
+  gem:half(['........','....kkkk','...kTTLL','..kTTLLw','.kTTTTTT','kkkkkkkk','.kDTTTTT','..kDTTTT','...kDTTT','....kDTT','.....kDT','......kD','.......k','........','........','........']),
+  lock:half(['........','........','.....kkk','....ksss','....ksk.','....ksk.','..kkkkkk','..kyyyyy','..kyYyyy','..kyyyyk','..kyyyyk','..kyyyyy','..kooooo','..kkkkkk','........','........'])
+};
+const SVG={};
+function sprite(n){
+  if(SVG[n])return SVG[n];
+  let s='';
+  SPR[n].forEach((row,y)=>{let x=0;while(x<16){const ch=row[x];if(ch==='.'){x++;continue}let w=1;while(row[x+w]===ch)w++;s+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${PAL[ch]}"/>`;x+=w}});
+  return SVG[n]=`<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${s}</svg>`;
+}
+document.querySelectorAll('.spr').forEach(e=>{e.outerHTML=sprite(e.dataset.s).replace('<svg',e.dataset.z?`<svg width="${e.dataset.z}" height="${e.dataset.z}"`:'<svg')});
+
+/* ---------- Texturas pixeladas (fondo y cielo) ---------- */
+function tex(size,fn){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');fn(x,size);return c.toDataURL()}
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+try{
+  document.body.style.backgroundImage=`url(${tex(64,(x,n)=>{const C=['#10275a','#11295f','#0f2556','#132c63','#0e2352'];for(let i=0;i<n;i++)for(let j=0;j<n;j++){x.fillStyle=C[Math.floor(rnd()*C.length)];x.fillRect(i,j,1,1)}})})`;
+  $('#boss').style.backgroundImage=`url(${tex(64,(x,n)=>{x.fillStyle='#0a1632';x.fillRect(0,0,n,n);for(let i=0;i<26;i++){x.fillStyle=rnd()<.25?'#8ef0f4':rnd()<.5?'#ffffff':'#3d5a99';x.fillRect(Math.floor(rnd()*n),Math.floor(rnd()*n),1,1)}})})`;
+}catch{}
+
+/* ---------- Datos ---------- */
+const SAMPLE={
+  status:{state:'online',version:'1.4.2',message:'¡Nueva zona desbloqueada! Gracias por jugar Dillplex.',next:'Sábado 27 de diciembre',updatedAt:Date.now()-3*3600e3},
+  codes:[{code:'DILLPLEX2026',reward:'500 monedas',active:true},{code:'PEPINILLO',reward:'Mascota exclusiva',active:true},{code:'NAVIDAD',reward:'Doble XP por 30 minutos',active:true},{code:'BETA',reward:'Título de pionero',active:false}],
+  poll:{id:'demo',question:'¿Qué quieres en la próxima actualización?',options:['Un mapa nuevo','Más mascotas','Modo competitivo','Eventos cada semana'],counts:[42,31,27,18],total:118}
+};
+const ST={online:['En línea','#3fbf4a'],mantenimiento:['Mantenimiento','#ffd23f'],actualizando:['Actualizando','#4fa3ff'],caido:['Caído','#e8413b']};
+let data=null,mode='loading';
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let voter=store.get('dp_voter');
+if(!voter){voter=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));store.set('dp_voter',voter)}
+const rtf=new Intl.RelativeTimeFormat('es',{numeric:'auto'});
+function ago(t){if(!t)return'—';const s=(t-Date.now())/1e3,a=Math.abs(s);const [v,u]=a<60?[s,'second']:a<3600?[s/60,'minute']:a<86400?[s/3600,'hour']:[s/86400,'day'];return rtf.format(Math.round(v),u)}
+
+function drawStatus(){
+  const s=data.status;
+  if(!s){$('#sName').textContent='Sin información';$('#hState').textContent='Estado no publicado';return}
+  const [name,col]=ST[s.state]||ST.online;
+  for(const id of['#hLed','#sLed','#stat'])$(id).style.setProperty('--sc',col);
+  $('#sName').textContent=name;$('#hState').textContent=name+(s.version?' · v'+s.version:'');
+  $('#sVer').textContent=s.version||'—';$('#sUpd').textContent=ago(s.updatedAt);$('#sNext').textContent=s.next||'Por anunciar';
+  $('#sMsg').textContent=s.message||'';$('#sDlg').hidden=!s.message;$('#fVer').textContent=s.version||'—';
+}
+function drawCodes(){
+  const list=data.codes||[];
+  $('#fCodes').textContent=list.filter(c=>c.active).length;
+  $('#codes').innerHTML=list.length?list.map(c=>`<article class="tk fr${c.active?'':' off'}"><div class="top">${sprite('key')}<div><span class="tag">${c.active?'Activo':'Expirado'}</span><code>${esc(c.code)}</code></div></div><p>${esc(c.reward)}</p><button class="pb copy" type="button" data-code="${esc(c.code)}"${c.active?'':' disabled'}>${c.active?'Copiar':'Ya no sirve'}</button></article>`).join(''):'<p class="empty">Todavía no hay códigos. ¡Vuelve pronto!</p>';
+}
+function drawPoll(){
+  const p=data.poll,box=$('#poll');
+  if(!p){box.innerHTML='<p class="empty">No hay votación activa ahora. ¡Vuelve pronto!</p>';$('#vBig').firstChild.textContent='0';$('#fVotes').textContent='0';return}
+  const v=store.get('dp_voted_'+p.id),mine=v==null?null:Number(v),top=Math.max(...p.counts);
+  $('#vBig').firstChild.textContent=p.total.toLocaleString('es');$('#fVotes').textContent=p.total.toLocaleString('es');
+  box.innerHTML=`<h3>${esc(p.question)}</h3><div class="opts">${p.options.map((o,i)=>{
+    if(mine==null)return`<button class="opt" type="button" data-i="${i}">${esc(o)}</button>`;
+    const pct=p.total?Math.round(p.counts[i]*100/p.total):0;
+    return`<div class="res${i===mine?' me':''}"><div class="row"><span>${esc(o)}${i===mine?'<em>Tu voto</em>':''}</span><b>${pct}%${p.counts[i]===top&&top>0?' ★':''}</b></div><div class="hp"><i data-w="${pct}"></i></div></div>`}).join('')}</div><p class="tot" id="pTot">${p.total.toLocaleString('es')} ${p.total===1?'voto':'votos'}${mine==null?' · Elige una opción para votar':''}</p>`;
+  requestAnimationFrame(()=>box.querySelectorAll('.hp i').forEach(i=>i.style.width=i.dataset.w+'%'));
+}
+function draw(){drawStatus();drawCodes();drawPoll()}
+
+async function load(){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),9000);
+  try{
+    const r=await fetch('/api/site',{cache:'no-store',signal:ctl.signal});
+    const j=await r.json();
+    if(r.ok){data=j;mode='live'}
+    else if(j&&j.error==='no_db'){data=structuredClone(SAMPLE);mode='nodb'}
+    else throw 0;
+  }catch{data=structuredClone(SAMPLE);mode='preview'}
+  clearTimeout(t);
+  if(mode!=='live'){
+    const b=$('#preview');b.hidden=false;$('#adminLink').hidden=false;
+    b.textContent=mode==='nodb'?'Falta conectar la base de datos en Vercel. Por ahora ves datos de ejemplo.':'Vista previa con datos de ejemplo. Los votos, reportes y aplicaciones se guardarán de verdad cuando el sitio esté en Vercel.';
+  }
+  draw();
+}
+
+/* ---------- Copiar códigos ---------- */
+$('#codes').addEventListener('click',async e=>{
+  const b=e.target.closest('.copy');if(!b||b.disabled)return;
+  try{await navigator.clipboard.writeText(b.dataset.code);b.textContent='¡Copiado!'}
+  catch{const c=b.closest('.tk').querySelector('code');const r=document.createRange();r.selectNodeContents(c);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Cópialo'}
+  setTimeout(()=>{b.textContent='Copiar'},2200);
+});
+
+/* ---------- Votar ---------- */
+$('#poll').addEventListener('click',async e=>{
+  const b=e.target.closest('.opt');if(!b)return;
+  const i=Number(b.dataset.i),p=data.poll;
+  if(mode!=='live'){p.counts[i]++;p.total++;store.set('dp_voted_'+p.id,i);drawPoll();return}
+  document.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+  try{
+    const r=await fetch('/api/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pollId:p.id,option:i,voter})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.poll){store.set('dp_voted_'+p.id,j.mine??i);data.poll=j.poll;drawPoll();return}
+    if(r.status===409){await load();return}
+    drawPoll();$('#pTot').textContent=r.status===429?'Se alcanzó el límite de votos desde tu red. Intenta más tarde.':'No se pudo guardar tu voto. Intenta otra vez.';
+  }catch{drawPoll();$('#pTot').textContent='Sin conexión. Intenta otra vez.'}
+});
+
+/* ---------- Formularios ---------- */
+function say(el,t,k){el.textContent=t;el.className='msg'+(k?' '+k:'')}
+function hook(id,url,msgId,okText){
+  const f=$(id),m=$(msgId);
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(!f.reportValidity())return;
+    if(mode!=='live'){say(m,'Vista previa: este formulario funcionará cuando el sitio esté en Vercel. No se envió nada.','warn');return}
+    const btn=f.querySelector('.send'),body=Object.fromEntries(new FormData(f));
+    btn.disabled=true;say(m,'Enviando…');
+    try{
+      const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const j=await r.json().catch(()=>({}));
+      if(r.ok){f.reset();say(m,okText,'ok')}
+      else say(m,r.status===429?'Enviaste varios seguidos. Intenta de nuevo en un rato.':(j.message||'No se pudo enviar. Revisa los campos e intenta otra vez.'),'err');
+    }catch{say(m,'Sin conexión. Intenta otra vez.','err')}
+    btn.disabled=false;
+  });
+}
+hook('#bugForm','/api/bug','#bMsg','¡Gracias! Recibimos tu reporte y lo vamos a revisar.');
+hook('#appForm','/api/apply','#aMsg','¡Aplicación enviada! Te contactaremos si quedas seleccionado.');
+
+load();
+setInterval(()=>{if(data&&data.status)$('#sUpd').textContent=ago(data.status.updatedAt)},60e3);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

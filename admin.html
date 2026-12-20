@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dillplex admin</title>
+<meta name="claude:search" content="Panel de administración en español para el sitio del juego Dillplex. El dueño cambia el estado del juego, edita los códigos, crea votaciones con su pregunta y respuestas, y revisa reportes de bugs y aplicaciones de creadores. Estilo pixel art con fondo azul, marcos turquesa y botones de 8 bits. Admin dashboard, back office.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#10275a;--deep:#0a1632;--panel:#0d1d44;--ink:#f1f6ff;--mute:#a9bde3;--k:#0b0e17;--teal:#39b3c2;--tealD:#1c6b78;--red:#e8413b;--redD:#a3221d;--yel:#ffd23f;--yelD:#c48a12;--grn:#3fbf4a;--px:"Press Start 2P",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) repeating-conic-gradient(#11295f 0 25%,#0f2556 0 50%) 0 0/8px 8px;color:var(--ink);font:500 18px/1.5 "Pixelify Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--px);font-weight:400;line-height:1.4;margin:0 0 .6em;text-shadow:3px 3px 0 var(--k)}
+h2{font-size:clamp(17px,2.6vw,26px)}h3{font-size:15px;line-height:1.6}
+button{font:inherit}
+:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(4vw,16px);background:var(--k);border-bottom:4px solid var(--teal)}
+.logo{display:flex;align-items:center;gap:10px;font:15px var(--px);text-decoration:none;color:#fff;text-shadow:3px 3px 0 var(--tealD)}
+.logo small{font:9px var(--px);background:var(--red);color:#fff;padding:6px 8px 5px;text-shadow:none}
+.main{max-width:1100px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 90px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:4px 18px 8px;font:11px/1.3 var(--px);border:0;cursor:pointer;text-decoration:none;color:var(--k);background:var(--teal);box-shadow:inset -4px -5px 0 var(--tealD),inset 4px 4px 0 #8ef0f4,0 0 0 4px var(--k),0 6px 0 4px var(--k);margin:4px 0 10px}
+.btn:active{transform:translateY(3px)}
+.pink{background:var(--yel);box-shadow:inset -4px -5px 0 var(--yelD),inset 4px 4px 0 #fff3a6,0 0 0 4px var(--k),0 6px 0 4px var(--k)}
+.ghost{background:#143579;color:var(--ink);box-shadow:inset -4px -5px 0 #0b1f4d,inset 4px 4px 0 #2a56b0,0 0 0 4px var(--k),0 6px 0 4px var(--k)}
+.danger{background:var(--red);color:#fff;box-shadow:inset -4px -5px 0 var(--redD),inset 4px 4px 0 #ff8a80,0 0 0 4px var(--k),0 6px 0 4px var(--k)}
+.danger.armed{background:#fff;color:var(--red)}
+.btn:disabled{opacity:.6;cursor:wait}
+.card{position:relative;background:var(--panel);border:12px solid var(--teal);border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%230b0e17' d='M1 0h10v1h1v10h-1v1H1v-1H0V1h1z'/%3E%3Cpath fill='%238ef0f4' d='M1 1h10v10H1z'/%3E%3Cpath fill='%2339b3c2' d='M2 2h8v8H2z'/%3E%3Cpath fill='%231c6b78' d='M3 3h6v6H3z'/%3E%3Cpath fill='%23fff' d='M1 1h2v1H1zM9 1h2v1H9zM1 10h2v1H1zM9 10h2v1H9zM1 2h1v1H1zM10 2h1v1h-1zM1 9h1v1H1zM10 9h1v1h-1z'/%3E%3C/svg%3E") 4 / 12px stretch;padding:clamp(16px,3vw,28px)}
+label,legend{display:grid;gap:8px;font-weight:600;font-size:17px}
+input,select,textarea{font:500 18px "Pixelify Sans",sans-serif;color:var(--ink);background:var(--deep);border:3px solid var(--k);box-shadow:inset 0 0 0 3px var(--tealD);border-radius:0;padding:11px 14px;min-height:52px;width:100%}
+select option{background:var(--deep)}
+::placeholder{color:#6f84ad}
+textarea{min-height:100px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;box-shadow:inset 0 0 0 3px var(--yel)}
+.grid{display:grid;gap:18px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:18px}
+.msg{font-weight:600;margin:0;min-height:1.5em}.err{color:#ff8a80}
+.demo{background:var(--yel);color:var(--k);font-weight:600;text-align:center;padding:8px 16px;font-size:16px}
+</style>
+</head>
+<body>
+<div class="demo" id="demoBar" hidden>Modo demo: los cambios no se guardan. Cuando el sitio esté en Vercel, aquí manejarás todo de verdad.</div>
+<header class="top">
+  <a class="logo" href="./"><svg viewBox="0 0 16 16" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="1" width="8" height="1" fill="#0b0e17"/><rect x="3" y="2" width="1" height="1" fill="#0b0e17"/><rect x="4" y="2" width="2" height="1" fill="#39b3c2"/><rect x="6" y="2" width="4" height="1" fill="#8ef0f4"/><rect x="10" y="2" width="2" height="1" fill="#39b3c2"/><rect x="12" y="2" width="1" height="1" fill="#0b0e17"/><rect x="2" y="3" width="1" height="1" fill="#0b0e17"/><rect x="3" y="3" width="2" height="1" fill="#39b3c2"/><rect x="5" y="3" width="2" height="1" fill="#8ef0f4"/><rect x="7" y="3" width="2" height="1" fill="#ffffff"/><rect x="9" y="3" width="2" height="1" fill="#8ef0f4"/><rect x="11" y="3" width="2" height="1" fill="#39b3c2"/><rect x="13" y="3" width="1" height="1" fill="#0b0e17"/><rect x="1" y="4" width="1" height="1" fill="#0b0e17"/><rect x="2" y="4" width="12" height="1" fill="#39b3c2"/><rect x="14" y="4" width="1" height="1" fill="#0b0e17"/><rect x="0" y="5" width="16" height="1" fill="#0b0e17"/><rect x="1" y="6" width="1" height="1" fill="#0b0e17"/><rect x="2" y="6" width="1" height="1" fill="#1c6b78"/><rect x="3" y="6" width="10" height="1" fill="#39b3c2"/><rect x="13" y="6" width="1" height="1" fill="#1c6b78"/><rect x="14" y="6" width="1" height="1" fill="#0b0e17"/><rect x="2" y="7" width="1" height="1" fill="#0b0e17"/><rect x="3" y="7" width="1" height="1" fill="#1c6b78"/><rect x="4" y="7" width="8" height="1" fill="#39b3c2"/><rect x="12" y="7" width="1" height="1" fill="#1c6b78"/><rect x="13" y="7" width="1" height="1" fill="#0b0e17"/><rect x="3" y="8" width="1" height="1" fill="#0b0e17"/><rect x="4" y="8" width="1" height="1" fill="#1c6b78"/><rect x="5" y="8" width="6" height="1" fill="#39b3c2"/><rect x="11" y="8" width="1" height="1" fill="#1c6b78"/><rect x="12" y="8" width="1" height="1" fill="#0b0e17"/><rect x="4" y="9" width="1" height="1" fill="#0b0e17"/><rect x="5" y="9" width="1" height="1" fill="#1c6b78"/><rect x="6" y="9" width="4" height="1" fill="#39b3c2"/><rect x="10" y="9" width="1" height="1" fill="#1c6b78"/><rect x="11" y="9" width="1" height="1" fill="#0b0e17"/><rect x="5" y="10" width="1" height="1" fill="#0b0e17"/><rect x="6" y="10" width="1" height="1" fill="#1c6b78"/><rect x="7" y="10" width="2" height="1" fill="#39b3c2"/><rect x="9" y="10" width="1" height="1" fill="#1c6b78"/><rect x="10" y="10" width="1" height="1" fill="#0b0e17"/><rect x="6" y="11" width="1" height="1" fill="#0b0e17"/><rect x="7" y="11" width="2" height="1" fill="#1c6b78"/><rect x="9" y="11" width="1" height="1" fill="#0b0e17"/><rect x="7" y="12" width="2" height="1" fill="#0b0e17"/></svg>DILLPLEX<small>Admin</small></a>
+  <button class="btn ghost" id="logout" type="button" hidden>Salir</button>
+</header>
+
+<style>
+.login{max-width:460px;margin:6vh auto 0}
+.login p{color:var(--mute)}
+</style>
+<main class="main">
+  <section id="login" class="login card">
+    <h2>Panel de admin</h2>
+    <p>Entra con la contraseña que pusiste en Vercel como ADMIN_PASSWORD.</p>
+    <form id="loginForm" class="grid">
+      <label for="pw">Contraseña<input id="pw" type="password" autocomplete="current-password" required></label>
+      <button class="btn pink" type="submit" id="loginBtn">Entrar</button>
+      <p class="msg err" id="loginMsg" role="alert"></p>
+      <button class="btn ghost" type="button" id="demoBtn" hidden>Ver demo con datos de ejemplo</button>
+    </form>
+  </section>
+
+<style>
+.tabs{display:flex;gap:14px;overflow-x:auto;padding:6px 6px 12px;margin-bottom:24px}
+.tab{flex:none;min-height:48px;padding:0 16px;background:#143579;color:var(--ink);font:600 18px "Pixelify Sans",sans-serif;border:0;box-shadow:0 0 0 3px var(--k),inset 0 -4px 0 #0b1f4d;cursor:pointer}
+.tab[aria-selected=true]{background:var(--yel);color:var(--k);box-shadow:0 0 0 3px var(--k),inset 0 -4px 0 var(--yelD)}
+.tab b{display:inline-block;margin-left:8px;padding:3px 6px 2px;background:var(--red);color:#fff;font:9px var(--px);vertical-align:2px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.head p{margin:0;color:var(--mute)}
+.coderow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto auto;gap:12px;align-items:end;padding:14px 0;border-bottom:3px solid var(--k)}
+@media(max-width:640px){.coderow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.sw{display:flex;align-items:center;gap:10px;min-height:52px}
+.sw input{width:26px;height:26px;min-height:0;padding:0;accent-color:var(--yel)}
+.optrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.res{position:relative;display:flex;justify-content:space-between;gap:12px;padding:10px 14px;background:var(--k);overflow:hidden;font-weight:600;margin-top:12px}
+.res i{position:absolute;inset:4px auto 4px 4px;max-width:calc(100% - 8px);background:repeating-linear-gradient(90deg,var(--teal) 0 12px,var(--tealD) 12px 15px);opacity:.55}
+.res span,.res b{position:relative}
+.items{display:grid;gap:26px}
+.item{display:grid;gap:10px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--mute);font-size:16px}
+.pill{display:inline-block;padding:6px 8px 5px;font:9px/1 var(--px);color:#fff;background:#5f6476}
+.Alta{background:var(--red)}.Media{background:var(--yel);color:var(--k)}.Baja{background:var(--grn);color:var(--k)}
+.nuevo,.pendiente{background:var(--red)}.revisando{background:#4fa3ff;color:var(--k)}.arreglado,.aceptado{background:var(--grn);color:var(--k)}.rechazado{background:#5f6476}
+.item p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.item .lbl{font-size:15px;color:var(--mute);margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.acts select{width:auto}
+.filters{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 22px 4px}
+.f{min-height:44px;padding:0 14px;background:#143579;color:var(--ink);font:600 17px "Pixelify Sans",sans-serif;border:0;box-shadow:0 0 0 3px var(--k);cursor:pointer}
+.f[aria-pressed=true]{background:var(--teal);color:var(--k)}
+.empty{color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,calc(100% + 40px));visibility:hidden;background:var(--k);color:var(--yel);font:11px/1.5 var(--px);padding:14px 18px;border:4px solid #fff;transition:transform .2s steps(4),visibility .2s;z-index:9;max-width:calc(100% - 32px)}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+a.link{color:var(--yel);overflow-wrap:anywhere}
+</style>
+  <section id="app" hidden>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="panel"></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ss={get(k){try{return sessionStorage.getItem(k)}catch{return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch{}},del(k){try{sessionStorage.removeItem(k)}catch{}}};
+const STATES=[['online','En línea'],['mantenimiento','En mantenimiento'],['actualizando','Actualizando'],['caido','Caído']];
+const BUGST=[['nuevo','Nuevo'],['revisando','Revisando'],['arreglado','Arreglado']];
+const day=t=>new Date(t).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+
+let pw=ss.get('dp_pw')||'',st=null,demo=false,tab='estado',draft={},bugF='nuevo',appF='pendiente';
+
+const SAMPLE={
+  status:{state:'online',version:'1.4.2',next:'Sábado 27 de diciembre',message:'¡Nueva zona desbloqueada! Gracias por jugar Dillplex.',updatedAt:Date.now()-3*3600e3},
+  codes:[{code:'DILLPLEX2026',reward:'500 monedas',active:true},{code:'PEPINILLO',reward:'Mascota exclusiva',active:true},{code:'BETA',reward:'Título de pionero',active:false}],
+  poll:{id:'demo',question:'¿Qué quieres en la próxima actualización?',options:['Un mapa nuevo','Más mascotas','Modo competitivo','Eventos cada semana'],counts:[42,31,27,18],total:118},
+  bugs:[{id:'b1',user:'pepino_pro',device:'Celular',kind:'El juego se cierra',severity:'Alta',desc:'Cuando abro la tienda el juego se cierra solo.',steps:'1. Entro al juego\n2. Toco Tienda\n3. Se cierra',status:'nuevo',createdAt:Date.now()-40*60e3},{id:'b2',user:'LunaBlox',device:'PC',kind:'Error visual',severity:'Baja',desc:'Mi mascota sale flotando arriba del personaje.',steps:'',status:'revisando',createdAt:Date.now()-26*3600e3}],
+  apps:[{id:'a1',name:'Sofi Juega',user:'sofi_juega',platform:'TikTok',link:'https://www.tiktok.com/@ejemplo',followers:'10 mil a 100 mil',contact:'sofi#1234',why:'Hago clips de juegos de bloques y a mi comunidad le encantaría Dillplex.',status:'pendiente',createdAt:Date.now()-5*3600e3}]
+};
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+
+function local(p){
+  const a=p.action;
+  if(a==='status')st.status={...p.status,updatedAt:Date.now()};
+  if(a==='codes')st.codes=p.codes.filter(c=>c.code.trim());
+  if(a==='poll')st.poll={id:'d'+Date.now(),question:p.question,options:p.options,counts:p.options.map(()=>0),total:0};
+  if(a==='closePoll')st.poll=null;
+  if(a==='bug'||a==='app'){const L=a==='bug'?st.bugs:st.apps,i=L.findIndex(x=>x.id===p.id);if(i>-1){if(p.delete)L.splice(i,1);else L[i]={...L[i],status:p.status}}}
+  return structuredClone(st);
+}
+async function api(payload){
+  if(demo)return payload?local(payload):structuredClone(st);
+  let r;
+  try{r=await fetch('/api/admin',{method:payload?'POST':'GET',headers:{'Content-Type':'application/json','x-admin-password':pw},body:payload?JSON.stringify(payload):undefined,cache:'no-store'})}
+  catch{throw{code:'offline'}}
+  const j=await r.json().catch(()=>null);
+  if(!j)throw{code:'offline'};
+  if(!r.ok)throw{code:j.error,msg:j.message};
+  return j;
+}
+const why=e=>({unauthorized:'Contraseña incorrecta.',no_password:'Falta poner ADMIN_PASSWORD (8 caracteres o más) en Vercel y volver a publicar.',no_db:'Falta conectar la base de datos (Upstash Redis) en Vercel.',rate:'Demasiados intentos. Espera 15 minutos.',offline:'No encontré el servidor. Si estás viendo la vista previa, prueba la demo.'}[e.code]||e.msg||'Algo salió mal. Intenta otra vez.');
+
+function resetDrafts(){draft={codes:structuredClone(st.codes||[]),q:draft.q||'',opts:draft.opts||['','']}}
+
+function start(){
+  $('#login').hidden=true;$('#app').hidden=false;$('#logout').hidden=false;$('#demoBar').hidden=!demo;
+  resetDrafts();render();
+}
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();pw=$('#pw').value;$('#loginBtn').disabled=true;$('#loginMsg').textContent='';
+  try{st=await api();ss.set('dp_pw',pw);$('#pw').value='';start()}
+  catch(err){$('#loginMsg').textContent=why(err);if(err.code==='offline')$('#demoBtn').hidden=false}
+  $('#loginBtn').disabled=false;
+});
+$('#demoBtn').addEventListener('click',()=>{demo=true;st=structuredClone(SAMPLE);start()});
+$('#logout').addEventListener('click',()=>{ss.del('dp_pw');pw='';st=null;demo=false;$('#app').hidden=true;$('#logout').hidden=true;$('#demoBar').hidden=true;$('#login').hidden=false});
+
+/* ---------- Pestañas ---------- */
+function render(){
+  const nb=st.bugs.filter(b=>b.status==='nuevo').length,na=st.apps.filter(a=>a.status==='pendiente').length;
+  const T=[['estado','Estado'],['codigos','Códigos'],['votacion','Votación'],['bugs','Bugs',nb],['creadores','Creadores',na]];
+  $('#tabs').innerHTML=T.map(([k,n,c])=>`<button class="tab" role="tab" type="button" data-tab="${k}" aria-selected="${k===tab}">${n}${c?`<b>${c}</b>`:''}</button>`).join('');
+  $('#panel').innerHTML=({estado:pStatus,codigos:pCodes,votacion:pPoll,bugs:pBugs,creadores:pApps})[tab]();
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){tab=b.dataset.tab;render()}});
+
+function pStatus(){
+  const s=st.status||{state:'online'};
+  return`<div class="head"><div><h2>Estado del juego</h2><p>${s.updatedAt?'Última vez cambiado: '+esc(day(s.updatedAt)):'Todavía no lo publicas.'}</p></div></div>
+  <form class="card grid" id="fStatus">
+    <label for="xState">Estado<select id="xState">${STATES.map(([v,n])=>`<option value="${v}"${v===s.state?' selected':''}>${n}</option>`).join('')}</select></label>
+    <div class="row"><label for="xVer">Versión<input id="xVer" maxlength="20" value="${esc(s.version)}" placeholder="Ej: 1.4.2"></label>
+    <label for="xNext">Próxima actualización<input id="xNext" maxlength="80" value="${esc(s.next)}" placeholder="Ej: sábado 27 de diciembre"></label></div>
+    <label for="xMsg">Mensaje para los jugadores<textarea id="xMsg" maxlength="300" placeholder="Ej: Estamos arreglando un error, volvemos en 1 hora.">${esc(s.message)}</textarea></label>
+    <div><button class="btn pink" type="submit">Guardar estado</button></div>
+  </form>`;
+}
+function pCodes(){
+  return`<div class="head"><div><h2>Códigos</h2><p>Los activos se pueden copiar. Los expirados se ven tachados.</p></div><button class="btn ghost" type="button" data-act="addCode">Agregar código</button></div>
+  <div class="card">${draft.codes.length?draft.codes.map((c,i)=>`<div class="coderow">
+    <label for="cc${i}">Código<input id="cc${i}" data-c="${i}" data-f="code" maxlength="40" value="${esc(c.code)}"></label>
+    <label for="cr${i}">Recompensa<input id="cr${i}" data-c="${i}" data-f="reward" maxlength="80" value="${esc(c.reward)}"></label>
+    <label class="sw" for="ca${i}"><input type="checkbox" id="ca${i}" data-c="${i}" data-f="active"${c.active?' checked':''}>Activo</label>
+    <button class="btn danger" type="button" data-act="delCode" data-i="${i}">Quitar</button></div>`).join(''):'<p class="empty">No hay códigos. Toca “Agregar código”.</p>'}
+    <div style="margin-top:18px"><button class="btn pink" type="button" data-act="saveCodes">Guardar códigos</button></div></div>`;
+}
+function pPoll(){
+  const p=st.poll;
+  const cur=p?`<div class="card"><h3>${esc(p.question)}</h3>${p.options.map((o,i)=>{const pct=p.total?Math.round(p.counts[i]*100/p.total):0;return`<div class="res"><i style="width:${pct}%"></i><span>${esc(o)}</span><b>${p.counts[i]} · ${pct}%</b></div>`}).join('')}
+    <div class="acts" style="margin-top:16px"><b>${p.total} ${p.total===1?'voto':'votos'}</b><button class="btn danger" type="button" data-act="closePoll" data-confirm="1">Cerrar votación</button></div></div>`:'<div class="card"><p class="empty">No hay votación activa. Crea una abajo.</p></div>';
+  return`<div class="head"><div><h2>Votación</h2><p>Tú pones la pregunta y las respuestas. Cada persona vota una vez.</p></div></div>${cur}
+  <form class="card grid" id="fPoll" style="margin-top:22px"><h3>Nueva votación</h3>
+    <label for="pq">Pregunta<input id="pq" maxlength="160" value="${esc(draft.q)}" placeholder="Ej: ¿Qué mascota agregamos?" required></label>
+    <fieldset class="grid" style="border:0;padding:0;margin:0"><legend>Respuestas (de 2 a 6)</legend>
+    ${draft.opts.map((o,i)=>`<div class="optrow"><input id="po${i}" data-o="${i}" maxlength="60" value="${esc(o)}" aria-label="Respuesta ${i+1}" placeholder="Respuesta ${i+1}">${draft.opts.length>2?`<button class="btn danger" type="button" data-act="delOpt" data-i="${i}">Quitar</button>`:''}</div>`).join('')}</fieldset>
+    <div class="acts">${draft.opts.length<6?'<button class="btn ghost" type="button" data-act="addOpt">Agregar respuesta</button>':''}
+    <button class="btn pink" type="submit"${p?' data-confirm="1"':''}>Publicar votación</button></div>
+    ${p?'<p class="msg" style="color:var(--mute)">Publicar una nueva reemplaza la actual y reinicia los votos.</p>':''}
+  </form>`;
+}
+function filters(list,cur,key,opts){return`<div class="filters">${opts.map(([v,n])=>`<button class="f" type="button" data-${key}="${v}" aria-pressed="${v===cur}">${n} (${v==='todos'?list.length:list.filter(x=>x.status===v).length})</button>`).join('')}</div>`}
+function pBugs(){
+  const L=st.bugs.filter(b=>bugF==='todos'||b.status===bugF);
+  return`<div class="head"><div><h2>Reportes de bugs</h2><p>Cambia el estado mientras los arreglas.</p></div></div>${filters(st.bugs,bugF,'bf',[['nuevo','Nuevos'],['revisando','Revisando'],['arreglado','Arreglados'],['todos','Todos']])}
+  <div class="items">${L.length?L.map(b=>`<article class="card item">
+    <div class="meta"><span class="pill ${esc(b.severity)}">${esc(b.severity)}</span><span class="pill ${esc(b.status)}">${esc((BUGST.find(x=>x[0]===b.status)||[,b.status])[1])}</span><span>${esc(b.kind)}</span><span>${esc(b.device)}</span><span>@${esc(b.user)}</span><span>${esc(day(b.createdAt))}</span></div>
+    <p>${esc(b.desc)}</p>${b.steps?`<p class="lbl">Cómo repetirlo</p><p>${esc(b.steps)}</p>`:''}
+    <div class="acts"><select aria-label="Estado del reporte" data-bug="${esc(b.id)}">${BUGST.map(([v,n])=>`<option value="${v}"${v===b.status?' selected':''}>${n}</option>`).join('')}</select><button class="btn danger" type="button" data-act="delBug" data-id="${esc(b.id)}" data-confirm="1">Borrar</button></div>
+  </article>`).join(''):'<p class="empty">Nada por aquí.</p>'}</div>`;
+}
+function pApps(){
+  const L=st.apps.filter(a=>appF==='todos'||a.status===appF);
+  return`<div class="head"><div><h2>Aplicaciones de creadores</h2><p>TikTokers y YouTubers que quieren ser creadores oficiales.</p></div></div>${filters(st.apps,appF,'af',[['pendiente','Pendientes'],['aceptado','Aceptados'],['rechazado','Rechazados'],['todos','Todos']])}
+  <div class="items">${L.length?L.map(a=>`<article class="card item">
+    <div class="meta"><span class="pill ${esc(a.status)}">${esc(a.status[0].toUpperCase()+a.status.slice(1))}</span><span>${esc(a.platform)}</span><span>${esc(a.followers)} seguidores</span><span>${esc(day(a.createdAt))}</span></div>
+    <h3 style="margin:0">${esc(a.name)} <span style="font:500 17px 'Pixelify Sans';color:var(--mute);text-shadow:none">@${esc(a.user)}</span></h3>
+    ${/^https:\/\//i.test(a.link)?`<a class="link" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">${esc(a.link)}</a>`:`<p>${esc(a.link)}</p>`}
+    <p><b>Contacto:</b> ${esc(a.contact)}</p><p class="lbl">Por qué quiere ser creador</p><p>${esc(a.why)}</p>
+    <div class="acts"><button class="btn pink" type="button" data-act="app" data-id="${esc(a.id)}" data-s="aceptado">Aceptar</button><button class="btn ghost" type="button" data-act="app" data-id="${esc(a.id)}" data-s="rechazado">Rechazar</button><button class="btn danger" type="button" data-act="delApp" data-id="${esc(a.id)}" data-confirm="1">Borrar</button></div>
+  </article>`).join(''):'<p class="empty">Nada por aquí.</p>'}</div>`;
+}
+
+/* ---------- Acciones ---------- */
+async function save(payload,ok,keep){
+  try{st=await api(payload);if(!keep)resetDrafts();render();toast(ok)}
+  catch(err){toast(why(err));if(err.code==='unauthorized')$('#logout').click()}
+}
+function armed(b){ // primer toque pide confirmar, el segundo lo hace
+  if(!b.dataset.confirm||b.dataset.armed)return true;
+  b.dataset.armed='1';b.dataset.txt=b.textContent;b.textContent='¿Seguro? Toca otra vez';b.classList.add('armed');
+  setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=b.dataset.txt;b.classList.remove('armed')}},3500);
+  return false;
+}
+$('#panel').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.c){const c=draft.codes[+t.dataset.c];c[t.dataset.f]=t.type==='checkbox'?t.checked:t.value}
+  if(t.dataset.o)draft.opts[+t.dataset.o]=t.value;
+  if(t.id==='pq')draft.q=t.value;
+});
+$('#panel').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.bug)save({action:'bug',id:t.dataset.bug,status:t.value},'Reporte actualizado',true);
+});
+$('#panel').addEventListener('click',e=>{
+  const f=e.target.closest('[data-bf],[data-af]');
+  if(f){if(f.dataset.bf)bugF=f.dataset.bf;else appF=f.dataset.af;render();return}
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='addCode'){draft.codes.push({code:'',reward:'',active:true});render();$('#cc'+(draft.codes.length-1))?.focus();return}
+  if(a==='delCode'){draft.codes.splice(+b.dataset.i,1);render();return}
+  if(a==='saveCodes'){if(draft.codes.some(c=>!c.code.trim())){toast('Hay un código vacío. Escríbelo o quítalo.');return}save({action:'codes',codes:draft.codes},'Códigos guardados');return}
+  if(a==='addOpt'){draft.opts.push('');render();$('#po'+(draft.opts.length-1))?.focus();return}
+  if(a==='delOpt'){draft.opts.splice(+b.dataset.i,1);render();return}
+  if(!armed(b))return;
+  if(a==='closePoll')save({action:'closePoll'},'Votación cerrada',true);
+  if(a==='delBug')save({action:'bug',id:b.dataset.id,delete:true},'Reporte borrado',true);
+  if(a==='delApp')save({action:'app',id:b.dataset.id,delete:true},'Aplicación borrada',true);
+  if(a==='app')save({action:'app',id:b.dataset.id,status:b.dataset.s},b.dataset.s==='aceptado'?'Creador aceptado':'Aplicación rechazada',true);
+});
+$('#panel').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target;
+  if(f.id==='fStatus')save({action:'status',status:{state:$('#xState').value,version:$('#xVer').value,next:$('#xNext').value,message:$('#xMsg').value}},'Estado publicado',true);
+  if(f.id==='fPoll'){
+    const q=draft.q.trim(),opts=draft.opts.map(o=>o.trim()).filter(Boolean);
+    if(!q||opts.length<2){toast('Escribe la pregunta y al menos 2 respuestas.');return}
+    const b=f.querySelector('[type=submit]');if(!armed(b))return;
+    draft.q='';draft.opts=['',''];
+    save({action:'poll',question:q,options:opts},'¡Votación publicada!',true);
+  }
+});
+
+if(pw){api().then(j=>{st=j;start()}).catch(()=>{ss.del('dp_pw');pw=''})}
+}
+</script>
+</body>
+</html>
