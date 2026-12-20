@@ -25,7 +25,7 @@ export const K = {
   peeks: 'dp:peeks',
 };
 
-export const STATES = ['online', 'mantenimiento', 'actualizando', 'caido'];
+export const STATES = ['online', 'mantenimiento', 'actualizando', 'caido', 'nodisponible'];
 
 export function send(res, code, obj, cache = 'no-store') {
   res.statusCode = code;

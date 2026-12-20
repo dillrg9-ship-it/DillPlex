@@ -395,7 +395,7 @@ try{
 }catch{}
 
 /* ---------- Datos ---------- */
-const ST={online:['En línea','#3fbf4a'],mantenimiento:['Mantenimiento','#ffd23f'],actualizando:['Actualizando','#4fa3ff'],caido:['Caído','#e8413b']};
+const ST={online:['En línea','#3fbf4a'],mantenimiento:['Mantenimiento','#ffd23f'],actualizando:['Actualizando','#4fa3ff'],caido:['Caído','#e8413b'],nodisponible:['No disponible','#9aa3b5']};
 let data=null,mode='loading';
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 let voter=store.get('dp_voter');
