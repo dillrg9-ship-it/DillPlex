@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Dillplex admin</title>
-<meta name="claude:search" content="Panel de administración en español para el sitio del juego Dillplex. El dueño crea su contraseña la primera vez, cambia el estado del juego, edita los códigos, crea votaciones con su pregunta y respuestas, y revisa reportes de bugs y aplicaciones de creadores. Estilo pixel art con fondo azul, marcos turquesa y botones de 8 bits. Admin dashboard, back office.">
+<meta name="claude:search" content="Panel de administración en español para el sitio del juego Dillplex. El dueño crea su contraseña la primera vez, cambia el estado del juego, activa una cuenta regresiva, sube adelantos con imágenes, edita los códigos, crea votaciones con su pregunta y respuestas, y revisa reportes de bugs y aplicaciones de creadores. Estilo pixel art con fondo azul, marcos turquesa y botones de 8 bits. Admin dashboard, back office.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -111,6 +111,11 @@ input:focus,select:focus,textarea:focus{outline:none;box-shadow:inset 0 0 0 3px 
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,calc(100% + 40px));visibility:hidden;background:var(--k);color:var(--yel);font:11px/1.5 var(--px);padding:14px 18px;border:4px solid #fff;transition:transform .2s steps(4),visibility .2s;z-index:9;max-width:calc(100% - 32px)}
 .toast.on{transform:translate(-50%,0);visibility:visible}
 a.link{color:var(--yel);overflow-wrap:anywhere}
+.hint{color:var(--mute);margin:0}
+.prev,.thumb{display:block;max-width:100%;max-height:260px;box-shadow:0 0 0 3px var(--k);image-rendering:auto}
+.peek{grid-template-columns:minmax(0,220px) minmax(0,1fr);align-items:start;gap:18px}
+@media(max-width:640px){.peek{grid-template-columns:minmax(0,1fr)}}
+input[type=file]{padding:10px}
 </style>
   <section id="app" hidden>
     <div class="tabs" role="tablist" id="tabs"></div>
@@ -127,6 +132,7 @@ const ss={get(k){try{return sessionStorage.getItem(k)}catch{return null}},set(k,
 const STATES=[['online','En línea'],['mantenimiento','En mantenimiento'],['actualizando','Actualizando'],['caido','Caído']];
 const BUGST=[['nuevo','Nuevo'],['revisando','Revisando'],['arreglado','Arreglado']];
 const day=t=>new Date(t).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const toLocal=t=>{if(!t)return'';const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
 
 let pw=ss.get('dp_pw')||'',st=null,tab='estado',draft={},bugF='nuevo',appF='pendiente';
 
@@ -144,7 +150,7 @@ async function api(payload){
 }
 const why=e=>({unauthorized:'Contraseña incorrecta.',no_db:'Falta conectar la base de datos (Upstash Redis) en Vercel.',rate:'Demasiados intentos. Espera 15 minutos.',offline:'No encontré el servidor. Revisa tu conexión.',taken:'Ya se creó una contraseña. Entra con ella.'}[e.code]||e.msg||'Algo salió mal. Intenta otra vez.');
 
-function resetDrafts(){draft={codes:structuredClone(st.codes||[]),q:draft.q||'',opts:draft.opts||['','']}}
+function resetDrafts(){draft={codes:structuredClone(st.codes||[]),q:draft.q||'',opts:draft.opts||['',''],pkTitle:draft.pkTitle||'',pkText:draft.pkText||'',pkFile:draft.pkFile||null}}
 
 function show(id){for(const x of['#wait','#login','#setup','#info','#app'])$(x).hidden=x!==id;$('#logout').hidden=id!=='#app'}
 function start(){show('#app');resetDrafts();render()}
@@ -183,22 +189,41 @@ $('#logout').addEventListener('click',()=>{ss.del('dp_pw');pw='';st=null;show('#
 /* ---------- Pestañas ---------- */
 function render(){
   const nb=st.bugs.filter(b=>b.status==='nuevo').length,na=st.apps.filter(a=>a.status==='pendiente').length;
-  const T=[['estado','Estado'],['codigos','Códigos'],['votacion','Votación'],['bugs','Bugs',nb],['creadores','Creadores',na]];
+  const T=[['estado','Estado'],['adelantos','Sneak peek'],['codigos','Códigos'],['votacion','Votación'],['bugs','Bugs',nb],['creadores','Creadores',na]];
   $('#tabs').innerHTML=T.map(([k,n,c])=>`<button class="tab" role="tab" type="button" data-tab="${k}" aria-selected="${k===tab}">${n}${c?`<b>${c}</b>`:''}</button>`).join('');
-  $('#panel').innerHTML=({estado:pStatus,codigos:pCodes,votacion:pPoll,bugs:pBugs,creadores:pApps})[tab]();
+  $('#panel').innerHTML=({estado:pStatus,adelantos:pPeeks,codigos:pCodes,votacion:pPoll,bugs:pBugs,creadores:pApps})[tab]();
 }
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){tab=b.dataset.tab;render()}});
 
 function pStatus(){
-  const s=st.status||{state:'online'};
+  const s=st.status||{state:'online'},u=st.update||{};
   return`<div class="head"><div><h2>Estado del juego</h2><p>${s.updatedAt?'Última vez cambiado: '+esc(day(s.updatedAt)):'Todavía no lo publicas.'}</p></div></div>
   <form class="card grid" id="fStatus">
     <label for="xState">Estado<select id="xState">${STATES.map(([v,n])=>`<option value="${v}"${v===s.state?' selected':''}>${n}</option>`).join('')}</select></label>
-    <div class="row"><label for="xVer">Versión<input id="xVer" maxlength="20" value="${esc(s.version)}" placeholder="Ej: 1.4.2"></label>
-    <label for="xNext">Próxima actualización<input id="xNext" maxlength="80" value="${esc(s.next)}" placeholder="Ej: sábado 27 de diciembre"></label></div>
+    <label for="xVer">Versión<input id="xVer" maxlength="20" value="${esc(s.version)}" placeholder="Ej: 1.4.2"></label>
     <label for="xMsg">Mensaje para los jugadores<textarea id="xMsg" maxlength="300" placeholder="Ej: Estamos arreglando un error, volvemos en 1 hora.">${esc(s.message)}</textarea></label>
     <div><button class="btn pink" type="submit">Guardar estado</button></div>
+  </form>
+  <form class="card grid" id="fUpdate" style="margin-top:30px">
+    <h3>Próxima actualización</h3>
+    <p class="hint">La cuenta regresiva solo aparece en el sitio cuando está activada.</p>
+    <label class="sw" for="uOn"><input type="checkbox" id="uOn"${u.on?' checked':''}>Hay una actualización: mostrar la cuenta regresiva</label>
+    <div class="row"><label for="uAt">Fecha y hora de salida<input type="datetime-local" id="uAt" value="${toLocal(u.at)}"></label>
+    <label for="uTitle">Nombre de la actualización (opcional)<input id="uTitle" maxlength="80" value="${esc(u.title)}" placeholder="Ej: Actualización de invierno"></label></div>
+    <div><button class="btn pink" type="submit">Guardar cuenta regresiva</button></div>
   </form>`;
+}
+function pPeeks(){
+  const L=st.peeks||[];
+  return`<div class="head"><div><h2>Sneak peek</h2><p>Sube imágenes o texto para mostrar lo que viene.</p></div></div>
+  <form class="card grid" id="fPeek"><h3>Nuevo adelanto</h3>
+    <label for="pkTitle">Título (opcional)<input id="pkTitle" maxlength="80" value="${esc(draft.pkTitle)}" placeholder="Ej: Nuevo mapa"></label>
+    <label for="pkText">Texto (opcional)<textarea id="pkText" maxlength="1000">${esc(draft.pkText)}</textarea></label>
+    <label for="pkFile">Imagen (opcional)<input id="pkFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+    <img id="pkPrev" class="prev" alt="Vista previa de la imagen" hidden>
+    <div><button class="btn pink" type="submit" id="pkBtn">Publicar adelanto</button></div>
+  </form>
+  <div class="items" style="margin-top:30px">${L.length?L.map(p=>`<article class="card item${p.img?' peek':''}">${p.img?`<img class="thumb" src="/api/img?id=${encodeURIComponent(p.img)}" alt="">`:''}<div class="grid" style="gap:10px">${p.title?`<h3 style="margin:0">${esc(p.title)}</h3>`:''}${p.text?`<p>${esc(p.text)}</p>`:''}<div class="meta">${esc(day(p.createdAt))}</div><div class="acts"><button class="btn danger" type="button" data-act="delPeek" data-id="${esc(p.id)}" data-confirm="1">Borrar</button></div></div></article>`).join(''):'<p class="empty">Todavía no hay adelantos.</p>'}</div>`;
 }
 function pCodes(){
   return`<div class="head"><div><h2>Códigos</h2><p>Los activos se pueden copiar. Los expirados se ven tachados.</p></div><button class="btn ghost" type="button" data-act="addCode">Agregar código</button></div>
@@ -247,8 +272,25 @@ function pApps(){
 
 /* ---------- Acciones ---------- */
 async function save(payload,ok,keep){
-  try{st=await api(payload);if(!keep)resetDrafts();render();toast(ok)}
-  catch(err){toast(why(err));if(err.code==='unauthorized')$('#logout').click()}
+  try{st=await api(payload);if(!keep)resetDrafts();render();toast(ok);return true}
+  catch(err){toast(why(err));if(err.code==='unauthorized')$('#logout').click();return false}
+}
+// Shrinks a picture in the browser before upload (max 1600 px, about 1.5 MB). Small PNG and GIF files go up untouched, so pixel art stays sharp.
+async function shrink(file){
+  const b64=blob=>new Promise((ok,bad)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=bad;r.readAsDataURL(blob)});
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((ok,bad)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=bad;i.src=url});
+    const W=img.naturalWidth,H=img.naturalHeight,k=Math.min(1,1600/Math.max(W,H));
+    if(['image/png','image/gif','image/webp','image/jpeg'].includes(file.type)&&k===1&&file.size<=1.5e6)return{type:file.type,data:await b64(file),w:W,h:H,size:file.size};
+    const w=Math.round(W*k),h=Math.round(H*k),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+    const enc=(t,q)=>new Promise(r=>c.toBlob(r,t,q));
+    let type='image/webp',q=.88,blob=await enc(type,q);
+    if(!blob||blob.type!==type){type='image/jpeg';blob=await enc(type,q)}
+    while(blob&&blob.size>1.5e6&&q>.45){q-=.12;blob=await enc(type,q)}
+    if(!blob)throw 0;
+    return{type,data:await b64(blob),w,h,size:blob.size};
+  }finally{URL.revokeObjectURL(url)}
 }
 function armed(b){ // primer toque pide confirmar, el segundo lo hace
   if(!b.dataset.confirm||b.dataset.armed)return true;
@@ -261,10 +303,17 @@ $('#panel').addEventListener('input',e=>{
   if(t.dataset.c){const c=draft.codes[+t.dataset.c];c[t.dataset.f]=t.type==='checkbox'?t.checked:t.value}
   if(t.dataset.o)draft.opts[+t.dataset.o]=t.value;
   if(t.id==='pq')draft.q=t.value;
+  if(t.id==='pkTitle')draft.pkTitle=t.value;
+  if(t.id==='pkText')draft.pkText=t.value;
 });
 $('#panel').addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.bug)save({action:'bug',id:t.dataset.bug,status:t.value},'Reporte actualizado',true);
+  if(t.id==='pkFile'){
+    const f=t.files&&t.files[0],pv=$('#pkPrev');draft.pkFile=f||null;
+    if(pv.src)URL.revokeObjectURL(pv.src);
+    if(f){pv.src=URL.createObjectURL(f);pv.hidden=false}else{pv.removeAttribute('src');pv.hidden=true}
+  }
 });
 $('#panel').addEventListener('click',e=>{
   const f=e.target.closest('[data-bf],[data-af]');
@@ -280,12 +329,34 @@ $('#panel').addEventListener('click',e=>{
   if(a==='closePoll')save({action:'closePoll'},'Votación cerrada',true);
   if(a==='delBug')save({action:'bug',id:b.dataset.id,delete:true},'Reporte borrado',true);
   if(a==='delApp')save({action:'app',id:b.dataset.id,delete:true},'Aplicación borrada',true);
+  if(a==='delPeek')save({action:'delPeek',id:b.dataset.id},'Adelanto borrado',true);
   if(a==='app')save({action:'app',id:b.dataset.id,status:b.dataset.s},b.dataset.s==='aceptado'?'Creador aceptado':'Aplicación rechazada',true);
 });
 $('#panel').addEventListener('submit',e=>{
   e.preventDefault();
   const f=e.target;
-  if(f.id==='fStatus')save({action:'status',status:{state:$('#xState').value,version:$('#xVer').value,next:$('#xNext').value,message:$('#xMsg').value}},'Estado publicado',true);
+  if(f.id==='fStatus')save({action:'status',status:{state:$('#xState').value,version:$('#xVer').value,message:$('#xMsg').value}},'Estado publicado',true);
+  if(f.id==='fUpdate'){
+    const on=$('#uOn').checked,v=$('#uAt').value;
+    if(on&&!v){toast('Elige la fecha y hora de salida.');return}
+    save({action:'update',update:{on,at:v?new Date(v).getTime():null,title:$('#uTitle').value}},on?'Cuenta regresiva activada':'Cuenta regresiva oculta',true);
+  }
+  if(f.id==='fPeek')(async()=>{
+    const title=draft.pkTitle.trim(),text=draft.pkText.trim(),file=draft.pkFile,btn=$('#pkBtn');
+    if(!title&&!text&&!file){toast('Escribe algo o elige una imagen.');return}
+    btn.disabled=true;btn.textContent='Subiendo…';
+    let image=null;
+    try{
+      if(file){
+        if(file.size>25e6)throw new Error('La imagen pesa más de 25 MB.');
+        image=await shrink(file);
+        if(image.size>2e6)throw new Error('No pude achicar la imagen lo suficiente.');
+      }
+    }catch(err){toast(err&&err.message?err.message:'No pude leer esa imagen.');btn.disabled=false;btn.textContent='Publicar adelanto';return}
+    const ok=await save({action:'peek',title,text,image:image&&{type:image.type,data:image.data,w:image.w,h:image.h}},'¡Adelanto publicado!',true);
+    if(ok){draft.pkTitle='';draft.pkText='';draft.pkFile=null;render()}
+    else{btn.disabled=false;btn.textContent='Publicar adelanto'}
+  })();
   if(f.id==='fPoll'){
     const q=draft.q.trim(),opts=draft.opts.map(o=>o.trim()).filter(Boolean);
     if(!q||opts.length<2){toast('Escribe la pregunta y al menos 2 respuestas.');return}

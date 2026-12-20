@@ -1,11 +1,12 @@
 // /api/admin — owner only. Send the admin password in the "x-admin-password" header.
 // First visit (no password yet): POST { action: 'setup', password } creates it.
 // GET  → everything (status, codes, poll with results, bug reports, creator applications)
-// POST → { action: 'status' | 'codes' | 'poll' | 'closePoll' | 'bug' | 'app', ... }
+// POST → { action: 'status' | 'update' | 'codes' | 'poll' | 'closePoll' | 'peek' | 'delPeek' | 'bug' | 'app', ... }
 import { redis, K, STATES, send, body, wrap, clean, oneOf, newId, ipHash, hashPassword, checkPassword, readHash, publicData } from './_lib.js';
 
 const BUG_STATUS = ['nuevo', 'revisando', 'arreglado'];
 const APP_STATUS = ['pendiente', 'aceptado', 'rechazado'];
+const IMAGE_TYPES = ['image/webp', 'image/jpeg', 'image/png', 'image/gif'];
 
 async function everything() {
   const [pub, bugs, apps] = await Promise.all([publicData(), readHash(K.bugs), readHash(K.apps)]);
@@ -54,6 +55,49 @@ export default wrap(async (req, res) => {
         message: clean(s.message, 300),
         updatedAt: Date.now(),
       });
+      break;
+    }
+    case 'update': {
+      // Countdown to the next update. Only shown on the site when `on` is true.
+      const u = b.update || {};
+      const on = !!u.on;
+      const at = Number(u.at) || null;
+      const now = Date.now();
+      if (on && (!at || at < now - 86400e3 || at > now + 3 * 365 * 86400e3)) {
+        return send(res, 400, { error: 'invalid', message: 'Elige una fecha y hora válidas.' });
+      }
+      await db.set(K.update, { on, at, title: clean(u.title, 80) });
+      break;
+    }
+    case 'peek': {
+      // Sneak peek post: a title, text and/or one image (sent as base64, already shrunk by the admin page).
+      const title = clean(b.title, 80);
+      const text = clean(b.text, 1000);
+      const img = b.image;
+      if (!title && !text && !img) return send(res, 400, { error: 'invalid', message: 'Escribe algo o elige una imagen.' });
+      if ((await db.hlen(K.peeks)) >= 40) return send(res, 400, { error: 'invalid', message: 'Máximo 40 adelantos. Borra alguno viejo.' });
+      const peek = { id: newId(), title, text, img: null, w: 0, h: 0, createdAt: Date.now() };
+      if (img) {
+        const type = String(img.type || '');
+        const data = String(img.data || '');
+        if (!IMAGE_TYPES.includes(type) || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) {
+          return send(res, 400, { error: 'invalid', message: 'Ese tipo de imagen no sirve. Usa PNG, JPG, WEBP o GIF.' });
+        }
+        if (Buffer.byteLength(data, 'base64') > 2.2e6) return send(res, 400, { error: 'invalid', message: 'La imagen es muy grande.' });
+        peek.img = newId();
+        peek.w = Math.min(10000, Math.max(0, Math.round(Number(img.w) || 0)));
+        peek.h = Math.min(10000, Math.max(0, Math.round(Number(img.h) || 0)));
+        await db.set(`dp:img:${peek.img}`, { type, data });
+      }
+      await db.hset(K.peeks, { [peek.id]: JSON.stringify(peek) });
+      break;
+    }
+    case 'delPeek': {
+      const id = clean(b.id, 40);
+      let peek = await db.hget(K.peeks, id);
+      if (typeof peek === 'string') peek = JSON.parse(peek);
+      await db.hdel(K.peeks, id);
+      if (peek && peek.img) await db.del(`dp:img:${peek.img}`);
       break;
     }
     case 'codes': {

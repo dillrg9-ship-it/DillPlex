@@ -21,14 +21,16 @@ export const K = {
   bugs: 'dp:bugs',
   apps: 'dp:apps',
   adminHash: 'dp:adminhash',
+  update: 'dp:update',
+  peeks: 'dp:peeks',
 };
 
 export const STATES = ['online', 'mantenimiento', 'actualizando', 'caido'];
 
-export function send(res, code, obj) {
+export function send(res, code, obj, cache = 'no-store') {
   res.statusCode = code;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Cache-Control', cache);
   res.end(JSON.stringify(obj));
 }
 
@@ -107,8 +109,10 @@ export async function pollWithCounts() {
 
 export async function publicData() {
   const db = redis();
-  const [status, codes, poll] = await Promise.all([db.get(K.status), db.get(K.codes), pollWithCounts()]);
-  return { status: parse(status) || null, codes: parse(codes) || [], poll };
+  const [status, codes, poll, update, peeks] = await Promise.all([
+    db.get(K.status), db.get(K.codes), pollWithCounts(), db.get(K.update), readHash(K.peeks),
+  ]);
+  return { status: parse(status) || null, codes: parse(codes) || [], poll, update: parse(update) || null, peeks };
 }
 
 export function wrap(fn) {

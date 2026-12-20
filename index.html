@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dillplex</title>
-<meta name="claude:search" content="Sitio oficial en español del juego Dillplex con estilo pixel art: fondo azul profundo, marcos turquesa de píxeles y un mapa de niveles que conecta las secciones. Muestra el estado del juego, códigos para copiar, una votación de la comunidad con barras de vida, un formulario de bugs y una aplicación para creadores de TikTok y YouTube. Retro 8-bit, arcade, level select.">
+<meta name="claude:search" content="Sitio oficial en español del juego Dillplex con estilo pixel art: fondo azul profundo, marcos turquesa de píxeles y un mapa de niveles que conecta las secciones. Muestra el estado del juego, códigos para copiar, una cuenta regresiva para la próxima actualización, adelantos con imágenes, una votación de la comunidad con barras de vida, un formulario de bugs y una aplicación para creadores de TikTok y YouTube. Retro 8-bit, arcade, level select.">
 <meta name="description" content="Códigos, estado del juego, votaciones y más. Todo lo de Dillplex en un solo lugar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,7 +46,7 @@ p{margin:0 0 1em}a{color:inherit}
 </style>
 <header class="nav">
   <a class="logo" href="#inicio"><span class="spr" data-s="gem" data-z="30"></span>DILLPLEX</a>
-  <nav aria-label="Secciones"><a href="#estado">Estado</a><a href="#codigos">Códigos</a><a href="#votar">Votación</a><a href="#bugs">Reportar bug</a><a href="#creadores">Creadores</a></nav>
+  <nav aria-label="Secciones"><a href="#actualizacion" id="navUpd" hidden>Actualización</a><a href="#estado">Estado</a><a href="#adelantos">Sneak peek</a><a href="#codigos">Códigos</a><a href="#votar">Votación</a><a href="#bugs">Reportar bug</a><a href="#creadores">Creadores</a></nav>
 </header>
 
 <style>
@@ -79,7 +79,7 @@ a.tile:hover{transform:translateY(-6px)}a.tile:hover .plate{color:var(--yel)}
     <a class="tile fr cr" href="#votar" style="grid-area:c"><span class="spr" data-s="vote"></span><b class="plate">Votación</b></a>
     <a class="tile fr cr" href="#bugs" style="grid-area:d;--pc:var(--grn)"><span class="spr" data-s="bug"></span><b class="plate">Bugs</b></a>
     <a class="tile fr cr" href="#creadores" style="grid-area:e"><span class="spr" data-s="play"></span><b class="plate">Creadores</b></a>
-    <div class="tile fr cr lock" style="grid-area:f" aria-label="Sección bloqueada, próximamente"><span class="spr" data-s="lock"></span><b class="plate">???</b></div>
+    <a class="tile fr cr" href="#adelantos" style="grid-area:f"><span class="spr" data-s="eye"></span><b class="plate">Sneak peek</b></a>
     <div class="boss" id="boss">
       <p class="chip"><i class="led" id="hLed"></i><span id="hState">Cargando estado…</span></p>
       <h1>DILLPLEX</h1>
@@ -89,6 +89,39 @@ a.tile:hover{transform:translateY(-6px)}a.tile:hover .plate{color:var(--yel)}
         <div class="hs">Códigos activos<b id="fCodes">–</b></div>
         <div class="hs">Votos<b id="fVotes">–</b></div>
         <div class="hs">Versión<b id="fVer">–</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.cdn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px 48px;align-items:center;padding:clamp(18px,3vw,40px)}
+@media(max-width:900px){.cdn{grid-template-columns:minmax(0,1fr)}}
+.cdn .plate{margin-bottom:16px}
+.cdn h3{font-size:clamp(16px,2.6vw,28px);line-height:1.4;color:var(--yel);text-shadow:3px 3px 0 var(--k);margin:0 0 12px}
+.cdn p{margin:0;color:var(--mute);font-size:19px}
+.clock{display:flex;gap:clamp(10px,2vw,18px)}
+.unit{display:grid;justify-items:center;gap:10px}
+.unit b{display:grid;place-items:center;min-width:clamp(64px,17vw,96px);height:clamp(64px,17vw,96px);padding:0 8px;background:var(--k);font:clamp(22px,4vw,40px)/1 var(--px);color:#fff;text-shadow:3px 3px 0 var(--red);box-shadow:0 0 0 4px var(--tealD),inset 0 -8px 0 #161a26}
+.unit span{font-size:16px;color:var(--mute)}
+.done{font:clamp(14px,2vw,20px)/1.5 var(--px);color:var(--grn);text-shadow:3px 3px 0 var(--k)}
+</style>
+<section id="actualizacion" class="band alt" hidden>
+  <div class="wrap">
+    <div class="cdn fr">
+      <div>
+        <span class="plate">Próxima actualización</span>
+        <h3 id="uTitle">¡Se viene algo nuevo!</h3>
+        <p id="uWhen"></p>
+      </div>
+      <div>
+        <div class="clock" id="clock" role="timer" aria-live="off">
+          <div class="unit"><b id="cD">0</b><span>Días</span></div>
+          <div class="unit"><b id="cH">00</b><span>Horas</span></div>
+          <div class="unit"><b id="cM">00</b><span>Min</span></div>
+          <div class="unit"><b id="cS">00</b><span>Seg</span></div>
+        </div>
+        <p class="done" id="uDone" hidden>¡La actualización ya salió!</p>
       </div>
     </div>
   </div>
@@ -127,6 +160,27 @@ a.tile:hover{transform:translateY(-6px)}a.tile:hover .plate{color:var(--yel)}
 </section>
 
 <style>
+.peeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:30px;margin-top:24px;align-items:start}
+.pk{padding:0;overflow:hidden}
+.zoom{display:block;width:100%;padding:0;border:0;background:var(--k);cursor:zoom-in}
+.pk img{display:block;width:100%;height:auto;max-height:440px;object-fit:cover;image-rendering:auto}
+.pk .txt{padding:16px 18px 20px}
+.pk .only{padding:22px 22px 24px;font-size:20px}
+.pk h3{font-size:13px;line-height:1.7;color:var(--yel);margin:0 0 8px;text-shadow:2px 2px 0 var(--k)}
+.pk p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.pk time{display:block;margin-top:12px;color:var(--mute);font-size:15px}
+.lb{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:rgba(4,8,22,.94);cursor:zoom-out}
+.lb img{max-width:100%;max-height:100%;image-rendering:auto;box-shadow:0 0 0 4px var(--teal)}
+</style>
+<section id="adelantos" class="band alt">
+  <div class="wrap">
+    <h2><span class="spr" data-s="eye"></span>Sneak peek</h2>
+    <p class="sub">Un vistazo a lo que viene en Dillplex.</p>
+    <div class="peeks" id="peeks"><p class="empty">Cargando…</p></div>
+  </div>
+</section>
+
+<style>
 .alt{background:rgba(5,12,32,.45);border-block:4px solid var(--k)}
 .codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:28px;margin-top:24px}
 .tk{display:flex;flex-direction:column;gap:16px;padding:18px}
@@ -139,7 +193,7 @@ a.tile:hover{transform:translateY(-6px)}a.tile:hover .plate{color:var(--yel)}
 .off{filter:grayscale(1);opacity:.6}.off code{text-decoration:line-through}.off .tag{background:var(--mute)}.off .pb{cursor:not-allowed}
 .empty{font-size:20px;color:var(--mute)}
 </style>
-<section id="codigos" class="band alt">
+<section id="codigos" class="band">
   <div class="wrap">
     <h2><span class="spr" data-s="key"></span>Códigos</h2>
     <p class="sub">Canjéalos en el juego antes de que expiren. Toca “Copiar” y pégalo en el juego.</p>
@@ -168,7 +222,7 @@ a.tile:hover{transform:translateY(-6px)}a.tile:hover .plate{color:var(--yel)}
 .me .hp i{background:repeating-linear-gradient(90deg,var(--yel) 0 12px,var(--yelD) 12px 15px)}
 .tot{color:var(--mute);margin:20px 0 0;font-size:18px}
 </style>
-<section id="votar" class="band">
+<section id="votar" class="band alt">
   <div class="wrap vgrid">
     <div>
       <h2><span class="spr" data-s="vote"></span>Votación</h2>
@@ -207,7 +261,7 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:10px}
 .form .pb{justify-self:start}.form .pb:disabled{opacity:.6;cursor:wait}
 .msg{margin:0;font-size:19px;font-weight:600;min-height:1.5em}.msg.ok{color:#7dff8a}.msg.err{color:#ff8a80}.msg.warn{color:var(--yel)}
 </style>
-<section id="bugs" class="band alt">
+<section id="bugs" class="band">
   <div class="wrap two">
     <div>
       <h2><span class="spr" data-s="bug"></span>Reporta un bug</h2>
@@ -248,7 +302,7 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:10px}
 .tt span{text-shadow:-2px 0 0 #25f4ee,2px 2px 0 var(--red)}
 .small{font-size:16px;color:var(--mute)}
 </style>
-<section id="creadores" class="band">
+<section id="creadores" class="band alt">
   <div class="wrap two">
     <div>
       <h2><span class="spr" data-s="play"></span>Creadores</h2>
@@ -313,6 +367,7 @@ const SPR={
   play:['................','................','..kkkkkkkkkkkk..','.krrrrrrrrrrrrk.','krrrrrrrrrrrrrrk','krrrrrwrrrrrrrrk','krrrrrwwrrrrrrrk','krrrrrwwwrrrrrrk','krrrrrwwwwrrrrrk','krrrrrwwwrrrrrrk','krrrrrwwrrrrrrrk','krrrrrwrrrrrrrrk','krrrrrrrrrrrrrrk','.kddddddddddddk.','..kkkkkkkkkkkk..','................'],
   note:['................','.........kkk....','.........kwck...','.........kwwck..','.........kwk.ck.','.........kwk..k.','.........kwk....','.....kkkkkwk....','....krwwwwwk....','...krwwwwwwk....','...kcwwwwwwk....','...kcwwwwwk.....','....kccwwk......','.....kkkk.......','................','................'],
   gem:half(['........','....kkkk','...kTTLL','..kTTLLw','.kTTTTTT','kkkkkkkk','.kDTTTTT','..kDTTTT','...kDTTT','....kDTT','.....kDT','......kD','.......k','........','........','........']),
+  eye:half(['........','........','........','....kkkk','..kkwwww','.kwwwkTT','kwwwkTLk','kwwwkTkk','.kwwwkTT','..kkwwww','....kkkk','........','........','........','........','........']),
   lock:half(['........','........','.....kkk','....ksss','....ksk.','....ksk.','..kkkkkk','..kyyyyy','..kyYyyy','..kyyyyk','..kyyyyk','..kyyyyy','..kooooo','..kkkkkk','........','........'])
 };
 const SVG={};
@@ -347,7 +402,7 @@ function drawStatus(){
   const [name,col]=ST[s.state]||ST.online;
   for(const id of['#hLed','#sLed','#stat'])$(id).style.setProperty('--sc',col);
   $('#sName').textContent=name;$('#hState').textContent=name+(s.version?' · v'+s.version:'');
-  $('#sVer').textContent=s.version||'—';$('#sUpd').textContent=ago(s.updatedAt);$('#sNext').textContent=s.next||'Por anunciar';
+  $('#sVer').textContent=s.version||'—';$('#sUpd').textContent=ago(s.updatedAt);
   $('#sMsg').textContent=s.message||'';$('#sDlg').hidden=!s.message;$('#fVer').textContent=s.version||'—';
 }
 function drawCodes(){
@@ -366,7 +421,34 @@ function drawPoll(){
     return`<div class="res${i===mine?' me':''}"><div class="row"><span>${esc(o)}${i===mine?'<em>Tu voto</em>':''}</span><b>${pct}%${p.counts[i]===top&&top>0?' ★':''}</b></div><div class="hp"><i data-w="${pct}"></i></div></div>`}).join('')}</div><p class="tot" id="pTot">${p.total.toLocaleString('es')} ${p.total===1?'voto':'votos'}${mine==null?' · Elige una opción para votar':''}</p>`;
   requestAnimationFrame(()=>box.querySelectorAll('.hp i').forEach(i=>i.style.width=i.dataset.w+'%'));
 }
-function draw(){drawStatus();drawCodes();drawPoll()}
+const when=t=>new Date(t).toLocaleString('es',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});
+function drawUpdate(){
+  const u=data.update,on=!!(u&&u.on&&u.at);
+  $('#actualizacion').hidden=!on;$('#navUpd').hidden=!on;
+  $('#sNext').textContent=on?when(u.at):'Por anunciar';
+  if(!on)return;
+  $('#uTitle').textContent=u.title||'¡Se viene algo nuevo!';
+  $('#uWhen').textContent='Sale el '+when(u.at)+'.';
+  tick();
+}
+function tick(){
+  const u=data&&data.update;if(!u||!u.on||!u.at)return;
+  let s=Math.max(0,Math.floor((u.at-Date.now())/1e3));
+  $('#clock').hidden=s===0;$('#uDone').hidden=s>0;
+  const z=n=>String(n).padStart(2,'0');
+  $('#cD').textContent=Math.floor(s/86400);s%=86400;
+  $('#cH').textContent=z(Math.floor(s/3600));s%=3600;
+  $('#cM').textContent=z(Math.floor(s/60));$('#cS').textContent=z(s%60);
+}
+function drawPeeks(){
+  const L=data.peeks||[];
+  $('#peeks').innerHTML=L.length?L.map(p=>{
+    const src='/api/img?id='+encodeURIComponent(p.img||''),wh=p.w>0&&p.h>0?` width="${Math.round(p.w)}" height="${Math.round(p.h)}"`:'';
+    const img=p.img?`<button class="zoom" type="button" data-src="${esc(src)}" aria-label="Ver imagen completa"><img src="${esc(src)}" alt="${esc(p.title||'Sneak peek')}"${wh} loading="lazy"></button>`:'';
+    return`<article class="pk fr">${img}<div class="txt${p.img?'':' only'}">${p.title?`<h3>${esc(p.title)}</h3>`:''}${p.text?`<p>${esc(p.text)}</p>`:''}<time>${esc(new Date(p.createdAt).toLocaleDateString('es',{day:'numeric',month:'long'}))}</time></div></article>`}).join('')
+  :'<p class="empty">Pronto verás adelantos de lo que viene. ¡Atento!</p>';
+}
+function draw(){drawStatus();drawUpdate();drawPeeks();drawCodes();drawPoll()}
 
 async function load(){
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),9000);
@@ -375,7 +457,7 @@ async function load(){
     const j=await r.json();
     if(!r.ok)throw 0;
     data=j;mode='live';
-  }catch{data={status:null,codes:[],poll:null};mode='off'}
+  }catch{data={status:null,codes:[],poll:null,update:null,peeks:[]};mode='off'}
   clearTimeout(t);
   draw();
 }
@@ -426,6 +508,18 @@ hook('#appForm','/api/apply','#aMsg','¡Aplicación enviada! Te contactaremos si
 
 load();
 setInterval(()=>{if(data&&data.status)$('#sUpd').textContent=ago(data.status.updatedAt)},60e3);
+setInterval(tick,1000);
+
+/* ---------- Ver imagen en grande ---------- */
+let lb=null;
+const closeLb=()=>{if(lb){lb.remove();lb=null}};
+$('#peeks').addEventListener('click',e=>{
+  const b=e.target.closest('.zoom');if(!b)return;
+  lb=document.createElement('div');lb.className='lb';lb.setAttribute('role','dialog');lb.setAttribute('aria-label','Imagen completa');
+  const im=document.createElement('img');im.src=b.dataset.src;im.alt='';lb.append(im);
+  lb.addEventListener('click',closeLb);document.body.append(lb);
+});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeLb()});
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
